@@ -63,51 +63,53 @@ const sfx={
  launch(){tone(180,.12,'square',.045,380);tone(95,.18,'triangle',.025,120)},
  explosion(){noise(.24,.055,900);tone(105,.22,'triangle',.045,-55)},
  enemy(){tone(620,.09,'sawtooth',.012,-280)},
- city(){tone(260,.38,'square',.045,-190);tone(130,.48,'triangle',.04,-70)},
+ city(){noise(.72,.12,420);tone(95,.72,'sawtooth',.09,-58);tone(48,.9,'triangle',.12,-20);setTimeout(()=>noise(.38,.06,180),90)},
  wave(){tone(440,.12,'square',.025,180);setTimeout(()=>tone(660,.18,'square',.025,120),130)},
 };
 soundButton.addEventListener('click',()=>{audioOn=!audioOn;soundButton.textContent=audioOn?'♪ SOM: ON':'♪ SOM: OFF';if(audioOn){audioReady();tone(520,.08,'square',.02)}});
 
 const cities=[
- {x:110,name:'NEW YORK',alive:true},
- {x:330,name:'DUBAI',alive:true},
- {x:650,name:'PARIS',alive:true},
- {x:850,name:'LONDON',alive:true}
+ {x:80,name:'NEW YORK',hits:0,alive:true,kind:'ny'},
+ {x:240,name:'DUBAI',hits:0,alive:true,kind:'dubai'},
+ {x:400,name:'PARIS',hits:0,alive:true,kind:'paris'},
+ {x:560,name:'LONDON',hits:0,alive:true,kind:'london'},
+ {x:720,name:'ROME',hits:0,alive:true,kind:'rome'},
+ {x:880,name:'MOSCOW',hits:0,alive:true,kind:'moscow'}
 ];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function line(x1,y1,x2,y2,c=blue,w=3){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='square';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
 function rect(x,y,w,h,c=blue){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
 function text(t,x,y,size=14,color='#fff',align='left'){ctx.fillStyle=color;ctx.font=`bold ${size}px monospace`;ctx.textAlign=align;ctx.fillText(t,x,y)}
 function skyline(){
- // New York: Statue of Liberty, Empire State, and compact city blocks
- let x=48;
- rect(x+0,430,126,40);rect(x+5,416,18,54);rect(x+26,424,20,46);rect(x+50,404,23,66);
- // Statue of Liberty
- rect(x+8,400,4,22);rect(x+3,397,14,4);rect(x+8,390,4,7);rect(x+2,385,3,11);rect(x+14,384,3,12);rect(x+7,379,6,7);rect(x+9,370,2,10);rect(x+14,374,2,8);
- // Empire State Building
- rect(x+77,394,20,76);rect(x+82,382,10,12);rect(x+85,368,4,14);rect(x+86,355,2,13);
- rect(x+102,424,23,46);rect(x+30,434,15,36);rect(x+52,438,17,32);
- // Dubai: Burj Khalifa + Burj Al Arab
- x=270;rect(x,438,120,32);rect(x+9,424,22,46);rect(x+38,411,19,59);
- rect(x+65,390,15,80);rect(x+69,365,8,25);rect(x+72,338,2,27);rect(x+74,320,1,18);
- // Burj Al Arab sail silhouette
- ctx.fillStyle=blue;ctx.beginPath();ctx.moveTo(x+91,470);ctx.lineTo(x+92,415);ctx.quadraticCurveTo(x+121,421,x+118,470);ctx.closePath();ctx.fill();
- line(x+103,424,x+103,469, '#050509',2);rect(x+95,433,17,3,'#050509');
- // Paris: Eiffel tower, Arc de Triomphe, low Parisian roofs
- x=585;rect(x,442,130,28);rect(x+8,432,24,38);rect(x+104,431,20,39);
- ctx.strokeStyle=blue;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x+62,360);ctx.lineTo(x+36,470);ctx.moveTo(x+62,360);ctx.lineTo(x+88,470);ctx.moveTo(x+44,440);ctx.lineTo(x+80,440);ctx.moveTo(x+52,408);ctx.lineTo(x+72,408);ctx.moveTo(x+57,384);ctx.lineTo(x+67,384);ctx.stroke();
- rect(x+58,352,8,8);rect(x+48,430,28,4);
- // Arc de Triomphe
- rect(x+108,420,22,50);rect(x+112,427,14,22,'#050509');rect(x+105,417,28,5);
- // London: Houses of Parliament, Big Ben, London Eye
- x=780;rect(x,435,128,35);rect(x+2,425,54,10);rect(x+8,415,8,20);rect(x+22,419,7,16);rect(x+38,412,8,23);
- rect(x+61,399,17,71);rect(x+64,386,11,13);rect(x+67,374,5,12);rect(x+69,362,2,12);rect(x+65,382,9,3);
- // clock face
- ctx.strokeStyle='#050509';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x+69,393,4,0,Math.PI*2);ctx.stroke();
- // London Eye
- ctx.strokeStyle=blue;ctx.lineWidth=4;ctx.beginPath();ctx.arc(x+111,432,28,0,Math.PI*2);ctx.stroke();
- for(let a=0;a<Math.PI*2;a+=Math.PI/6){line(x+111,432,x+111+27*Math.cos(a),432+27*Math.sin(a),blue,2)}
- line(x+111,460,x+111,470,blue,3);line(x+99,470,x+123,470,blue,3);
+ cities.forEach(c=>{
+  const x=c.x, damaged=c.hits, col=blue;
+  if(c.kind==='ny'){
+   rect(x-42,438,84,32);rect(x-36,420,16,50);rect(x-16,426,17,44);rect(x+8,414,18,56);rect(x+29,429,13,41);
+   rect(x-9,397,20,17);rect(x-5,383,12,14);rect(x-2,369,6,14);rect(x,355,2,14);
+   rect(x-39,411,4,17);rect(x-44,406,14,4);rect(x-38,399,5,7);rect(x-35,389,2,10);rect(x-45,394,3,11);
+  }else if(c.kind==='dubai'){
+   rect(x-45,440,90,30);rect(x-35,420,16,50);rect(x-13,430,17,40);rect(x+1,398,17,72);rect(x+6,376,8,22);rect(x+9,348,2,28);rect(x+11,329,1,19);
+   ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x+25,470);ctx.lineTo(x+27,419);ctx.quadraticCurveTo(x+61,425,x+55,470);ctx.closePath();ctx.fill();rect(x+34,432,14,3,'#000');
+  }else if(c.kind==='paris'){
+   rect(x-48,442,96,28);rect(x-38,431,18,39);rect(x+25,432,19,38);
+   ctx.strokeStyle=col;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x,354);ctx.lineTo(x-27,470);ctx.moveTo(x,354);ctx.lineTo(x+27,470);ctx.moveTo(x-19,438);ctx.lineTo(x+19,438);ctx.moveTo(x-12,407);ctx.lineTo(x+12,407);ctx.stroke();
+   rect(x-4,347,8,8);rect(x+27,421,20,49);rect(x+31,429,12,20,'#000');
+  }else if(c.kind==='london'){
+   rect(x-48,440,96,30);rect(x-43,421,52,19);rect(x-36,410,6,12);rect(x-20,414,6,8);rect(x+10,404,17,66);rect(x+13,390,11,14);rect(x+16,378,5,12);rect(x+18,365,2,13);
+   ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x+18,397,4,0,Math.PI*2);ctx.stroke();
+   ctx.strokeStyle=col;ctx.lineWidth=4;ctx.beginPath();ctx.arc(x+42,437,24,0,Math.PI*2);ctx.stroke();
+   for(let a=0;a<Math.PI*2;a+=Math.PI/6)line(x+42,437,x+42+23*Math.cos(a),437+23*Math.sin(a),col,2);
+  }else if(c.kind==='rome'){
+   rect(x-48,440,96,30);rect(x-43,416,58,25);rect(x-38,423,8,17,'#000');rect(x-21,423,8,17,'#000');rect(x-4,423,8,17,'#000');
+   ctx.strokeStyle=col;ctx.lineWidth=4;ctx.beginPath();ctx.arc(x+27,429,19,Math.PI,Math.PI*2);ctx.stroke();rect(x+24,405,6,24);rect(x+20,400,14,5);rect(x+26,392,3,8);
+  }else{
+   rect(x-48,440,96,30);rect(x-43,419,25,21);rect(x-12,424,22,16);rect(x+16,416,28,24);
+   rect(x-39,401,12,18);rect(x-36,391,6,10);rect(x-34,383,3,8);rect(x-4,407,10,17);rect(x-1,396,4,11);rect(x,388,2,8);rect(x+25,399,12,17);rect(x+28,389,6,10);rect(x+30,381,2,8);
+  }
+  if(damaged>=1){rect(x-8,432,14,5,'#000');rect(x+18,438,10,4,'#000')}
+  if(damaged>=2){rect(x-31,421,17,12,'#000');rect(x+5,407,18,17,'#000');rect(x-2,435,34,6,'#000')}
+  if(!c.alive){rect(x-48,458,96,12,'#26345f');rect(x-38,450,18,8,'#26345f');rect(x+17,447,23,11,'#26345f')}
+ });
 }
 function base(){
  // central command battery
@@ -158,7 +160,7 @@ function update(dt){
  enemies.forEach(e=>{
    e.px=e.x;e.py=e.y;e.x+=e.vx*dt;e.y+=e.vy*dt;
    e.trail.push({x:e.x,y:e.y});if(e.trail.length>12)e.trail.shift();
-   if(e.y>=ground-5){e.dead=true;const city=cities.find(c=>c.alive&&Math.abs(c.x-e.x)<75);if(city){city.alive=false;lost++;sfx.city()}addBurst(e.x,ground-5,30,false);shake=8}
+   if(e.y>=ground-5){e.dead=true;const city=cities.find(c=>c.alive&&Math.abs(c.x-e.x)<75);if(city){city.hits++;lost++;sfx.city();if(city.hits>=3)city.alive=false}addBurst(e.x,ground-5,30,false);shake=8}
  });
  // Explosions destroy incoming missiles
  enemies.forEach(e=>{if(e.dead)return;for(const b of bursts){if(!b.player)continue;const d=Math.hypot(e.x-b.x,e.y-b.y);if(d<b.r+7){e.dead=true;score+=100;break}}});
@@ -188,7 +190,7 @@ function draw(){
    ctx.fillStyle='#000b';ctx.fillRect(160,92,640,210);ctx.strokeStyle='#5275ff';ctx.lineWidth=2;ctx.strokeRect(160,92,640,210);
    if(state==='title'){
     text('MISSILE COMMAND',480,143,29,'#f15b91','center');text('ARCADE V1',480,171,15,'#8ba5ff','center');
-    text('PROTEJA AS QUATRO CIDADES',480,218,15,'#fff','center');text('TOQUE NA TELA PARA COMEÇAR',480,258,14,yellow,'center');text('EFEITOS SONOROS SINTETIZADOS',480,282,9,'#8d9bc8','center');
+    text('PROTEJA AS SEIS CIDADES',480,218,15,'#fff','center');text('TOQUE NA TELA PARA COMEÇAR',480,258,14,yellow,'center');text('EFEITOS SONOROS SINTETIZADOS',480,282,9,'#8d9bc8','center');
    }else if(state==='over'){
     text('GAME OVER',480,145,31,pink,'center');text('PONTUAÇÃO: '+score,480,190,18,'#fff','center');text('RECORDE: '+best,480,220,15,'#a9baff','center');text('TOQUE PARA JOGAR NOVAMENTE',480,262,13,yellow,'center');
    }else{text('PAUSADO',480,180,26,'#fff','center');text('TOQUE PARA CONTINUAR',480,225,14,yellow,'center')}
@@ -196,7 +198,7 @@ function draw(){
  ctx.restore();
 }
 function reset(){
- score=0;wave=1;lost=0;enemies=[];shots=[];bursts=[];spawn=.5;fireCooldown=0;cities.forEach(c=>c.alive=true);state='playing';
+ score=0;wave=1;lost=0;enemies=[];shots=[];bursts=[];spawn=.5;fireCooldown=0;cities.forEach(c=>{c.alive=true;c.hits=0});state='playing';
 }
 function point(ev){
  const r=canvas.getBoundingClientRect();return{x:(ev.clientX-r.left)*W/r.width,y:(ev.clientY-r.top)*H/r.height};
