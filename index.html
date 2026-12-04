@@ -82,7 +82,7 @@ const sfx={
  launch(){tone(180,.12,'square',.045,380);tone(95,.18,'triangle',.025,120)},
  explosion(){noise(.24,.055,900);tone(105,.22,'triangle',.045,-55)},
  enemy(){tone(620,.09,'sawtooth',.012,-280)},
- city(){noise(.72,.12,420);tone(95,.72,'sawtooth',.09,-58);tone(48,.9,'triangle',.12,-20);setTimeout(()=>noise(.38,.06,180),90)},
+ city(){noise(1.05,.22,520);tone(82,.95,'sawtooth',.16,-58);tone(42,1.1,'triangle',.19,-20);setTimeout(()=>noise(.65,.13,240),100);setTimeout(()=>tone(58,.55,'triangle',.08,-25),180)},
  wave(){tone(440,.12,'square',.025,180);setTimeout(()=>tone(660,.18,'square',.025,120),130)},
 };
 soundButton.addEventListener('click',()=>{audioOn=!audioOn;soundButton.textContent=audioOn?'♪ SOM: ON':'♪ SOM: OFF';if(audioOn){audioReady();tone(520,.08,'square',.02)}});
