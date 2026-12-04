@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+<rect width="180" height="180" rx="28" fill="#050509"/>
+<path d="M0 145H180" stroke="#3868ff" stroke-width="8"/>
+<path d="M35 145L53 125H67L90 92L113 125H127L145 145Z" fill="#3868ff"/>
+<path d="M90 120L90 55" stroke="#f15b91" stroke-width="7" stroke-linecap="square"/>
+<path d="M90 55L82 68M90 55L98 68" stroke="#f15b91" stroke-width="6"/>
+<circle cx="90" cy="48" r="15" fill="#ffd52b"/>
+<path d="M28 35L42 49M42 35L28 49M138 35L152 49M152 35L138 49" stroke="#ffd52b" stroke-width="5"/>
+<text x="90" y="170" font-family="monospace" font-size="13" font-weight="bold" text-anchor="middle" fill="#f15b91">MISSILE</text>
+</svg>
