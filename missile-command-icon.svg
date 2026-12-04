@@ -1,10 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
-<rect width="180" height="180" rx="28" fill="#050509"/>
-<path d="M0 145H180" stroke="#3868ff" stroke-width="8"/>
-<path d="M35 145L53 125H67L90 92L113 125H127L145 145Z" fill="#3868ff"/>
-<path d="M90 120L90 55" stroke="#f15b91" stroke-width="7" stroke-linecap="square"/>
-<path d="M90 55L82 68M90 55L98 68" stroke="#f15b91" stroke-width="6"/>
-<circle cx="90" cy="48" r="15" fill="#ffd52b"/>
-<path d="M28 35L42 49M42 35L28 49M138 35L152 49M152 35L138 49" stroke="#ffd52b" stroke-width="5"/>
-<text x="90" y="170" font-family="monospace" font-size="13" font-weight="bold" text-anchor="middle" fill="#f15b91">MISSILE</text>
+<rect width="180" height="180" rx="25" fill="#000"/>
+<rect x="2" y="2" width="176" height="176" rx="23" fill="none" stroke="#075cff" stroke-width="4"/>
+<g font-family="monospace" font-weight="900" text-anchor="middle">
+<text x="90" y="25" font-size="17" fill="#f12b19" stroke="#f12b19" stroke-width="1">MISSILE</text>
+<text x="90" y="43" font-size="17" fill="#ffeb00" stroke="#ffeb00" stroke-width=".5">COMMAND</text>
+</g>
+<g stroke="#ff4747" stroke-width="3" stroke-linecap="square"><path d="M26 53L17 91M61 53L56 82M120 53L113 82M151 53L160 91"/></g>
+<g fill="#ffdd00"><path d="M88 65h6v6h-6zM78 70h6v6h-6zM96 73h6v6h-6zM84 80h6v6h-6zM101 82h6v6h-6zM91 90h6v6h-6zM73 82h5v5h-5zM108 70h5v5h-5z"/></g>
+<path d="M90 132V99" stroke="#fff" stroke-width="3"/><path d="M86 105l4-8 4 8" fill="none" stroke="#fff" stroke-width="2"/>
+<g fill="#08bde9">
+<path d="M7 139h166v7H7zM10 138V111h3v27M8 111l4-10 4 10M18 138v-17h5v17M27 138v-24h5v24M38 138l9-35 9 35h-5l-4-15h-6l-4 15zM45 117h7M65 138v-25h4v25M63 113h8v-4h-8zM73 138v-16h5v16M83 138v-31h6v31M82 107h8v-5h-8zM99 138v-21h6v21M97 117h10v-4H97zM114 138v-18h6v18M125 138v-26h5v26M137 138v-17h5v17M148 138v-28h5v28M159 138v-20h5v20"/>
+</g>
+<path d="M7 148H173" stroke="#08bde9" stroke-width="2"/>
+<text x="90" y="166" font-family="Arial,sans-serif" font-size="12" font-weight="900" font-style="italic" text-anchor="middle" fill="#fff">MR@ Systems</text>
 </svg>
