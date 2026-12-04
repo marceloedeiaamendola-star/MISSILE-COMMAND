@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#050509">
+<title>Missile Command Arcade — V1</title>
+<style>
+:root{color-scheme:dark;--blue:#3868ff;--pink:#f15b91;--yellow:#ffd52b}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050509;font-family:ui-monospace,Menlo,Consolas,monospace;touch-action:none}
+body{display:flex;align-items:center;justify-content:center}
+#shell{position:relative;width:min(100vw,177.78vh);height:min(100vh,56.25vw);background:#000;overflow:hidden;box-shadow:0 0 30px #101a4a}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+#fire{position:absolute;right:3.2%;bottom:5.2%;width:clamp(74px,11vw,118px);height:clamp(74px,11vw,118px);border:3px solid #ff6b92;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9cba,#d82961 65%,#741536);color:#fff;font-weight:900;font-size:clamp(15px,2vw,22px);letter-spacing:1px;text-shadow:0 2px 3px #650c2d;box-shadow:0 0 0 5px #ff6b9230,0 0 22px #ff386b88;touch-action:none;user-select:none;-webkit-user-select:none}
+#fire:active{transform:scale(.94);filter:brightness(1.2)}
+#sound{position:absolute;left:3%;bottom:5%;border:1px solid #5574d8;background:#08102b;color:#b9caff;padding:9px 12px;font: bold clamp(9px,1.2vw,12px) monospace;letter-spacing:1px;border-radius:4px;touch-action:manipulation}
+#hint{position:absolute;left:50%;bottom:3.5%;transform:translateX(-50%);color:#9ba8d4;font-size:clamp(8px,1.25vw,12px);letter-spacing:1px;white-space:nowrap;text-align:center;pointer-events:none;text-shadow:0 1px 4px #000}
+#rotate{display:none;position:fixed;inset:0;background:#050509;color:#fff;z-index:10;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:18px;line-height:1.6}
+@media(orientation:portrait) and (max-width:700px){#rotate{display:flex}}
+@media (max-height:420px){#fire{width:66px;height:66px;right:2%;bottom:4%}#hint{bottom:2%}}
+</style>
+</head>
+<body>
+<div id="shell">
+<canvas id="game" width="960" height="540" aria-label="Missile Command Arcade"></canvas>
+<button id="fire" aria-label="Disparar">FIRE</button>
+<button id="sound" aria-label="Ativar ou desativar som">♪ SOM: ON</button>
+<div id="hint">ARRASTE PARA MIRAR · TOQUE PARA DISPARAR</div>
+</div>
+<div id="rotate">↻<br>Gire o iPhone para jogar na horizontal</div>
+<!-- Referência consultada: https://www.101soundboards.com/pages/help. Os efeitos desta versão são sintetizados; nenhum áudio do catálogo foi incorporado. -->
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false});
+const W=960,H=540,ground=470,blue='#3868ff',pink='#f15b91',yellow='#ffd52b';
+let state='title',score=0,best=Number(localStorage.getItem('mc-v1-best')||0),wave=1,lost=0,fireHeld=false;
+let aim={x:480,y:245},enemies=[],shots=[],bursts=[],particles=[],last=0,spawn=0,fireCooldown=0,shake=0;
+let audioOn=true,audioCtx=null;
+const soundButton=document.getElementById('sound');
+function audioReady(){
+ if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC()}
+ if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();
+}
+function tone(freq,duration,type='square',volume=.035,slide=0){
+ if(!audioOn)return;audioReady();if(!audioCtx)return;
+ const t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+ o.type=type;o.frequency.setValueAtTime(Math.max(35,freq),t);
+ if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(35,freq+slide),t+duration);
+ g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+duration+.01);
+}
+function noise(duration=.16,volume=.035,cutoff=1400){
+ if(!audioOn)return;audioReady();if(!audioCtx)return;
+ const n=Math.max(1,Math.floor(audioCtx.sampleRate*duration)),buf=audioCtx.createBuffer(1,n,audioCtx.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+ const src=audioCtx.createBufferSource(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain();
+ src.buffer=buf;f.type='lowpass';f.frequency.value=cutoff;g.gain.setValueAtTime(volume,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+duration);
+ src.connect(f);f.connect(g);g.connect(audioCtx.destination);src.start();src.stop(audioCtx.currentTime+duration);
+}
+const sfx={
+ launch(){tone(180,.12,'square',.045,380);tone(95,.18,'triangle',.025,120)},
+ explosion(){noise(.24,.055,900);tone(105,.22,'triangle',.045,-55)},
+ enemy(){tone(620,.09,'sawtooth',.012,-280)},
+ city(){tone(260,.38,'square',.045,-190);tone(130,.48,'triangle',.04,-70)},
+ wave(){tone(440,.12,'square',.025,180);setTimeout(()=>tone(660,.18,'square',.025,120),130)},
+};
+soundButton.addEventListener('click',()=>{audioOn=!audioOn;soundButton.textContent=audioOn?'♪ SOM: ON':'♪ SOM: OFF';if(audioOn){audioReady();tone(520,.08,'square',.02)}});
+
+const cities=[
+ {x:110,name:'NEW YORK',alive:true},
+ {x:330,name:'DUBAI',alive:true},
+ {x:650,name:'PARIS',alive:true},
+ {x:850,name:'LONDON',alive:true}
+];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function line(x1,y1,x2,y2,c=blue,w=3){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='square';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+function rect(x,y,w,h,c=blue){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function text(t,x,y,size=14,color='#fff',align='left'){ctx.fillStyle=color;ctx.font=`bold ${size}px monospace`;ctx.textAlign=align;ctx.fillText(t,x,y)}
+function skyline(){
+ // New York: Statue of Liberty, Empire State, and compact city blocks
+ let x=48;
+ rect(x+0,430,126,40);rect(x+5,416,18,54);rect(x+26,424,20,46);rect(x+50,404,23,66);
+ // Statue of Liberty
+ rect(x+8,400,4,22);rect(x+3,397,14,4);rect(x+8,390,4,7);rect(x+2,385,3,11);rect(x+14,384,3,12);rect(x+7,379,6,7);rect(x+9,370,2,10);rect(x+14,374,2,8);
+ // Empire State Building
+ rect(x+77,394,20,76);rect(x+82,382,10,12);rect(x+85,368,4,14);rect(x+86,355,2,13);
+ rect(x+102,424,23,46);rect(x+30,434,15,36);rect(x+52,438,17,32);
+ // Dubai: Burj Khalifa + Burj Al Arab
+ x=270;rect(x,438,120,32);rect(x+9,424,22,46);rect(x+38,411,19,59);
+ rect(x+65,390,15,80);rect(x+69,365,8,25);rect(x+72,338,2,27);rect(x+74,320,1,18);
+ // Burj Al Arab sail silhouette
+ ctx.fillStyle=blue;ctx.beginPath();ctx.moveTo(x+91,470);ctx.lineTo(x+92,415);ctx.quadraticCurveTo(x+121,421,x+118,470);ctx.closePath();ctx.fill();
+ line(x+103,424,x+103,469, '#050509',2);rect(x+95,433,17,3,'#050509');
+ // Paris: Eiffel tower, Arc de Triomphe, low Parisian roofs
+ x=585;rect(x,442,130,28);rect(x+8,432,24,38);rect(x+104,431,20,39);
+ ctx.strokeStyle=blue;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x+62,360);ctx.lineTo(x+36,470);ctx.moveTo(x+62,360);ctx.lineTo(x+88,470);ctx.moveTo(x+44,440);ctx.lineTo(x+80,440);ctx.moveTo(x+52,408);ctx.lineTo(x+72,408);ctx.moveTo(x+57,384);ctx.lineTo(x+67,384);ctx.stroke();
+ rect(x+58,352,8,8);rect(x+48,430,28,4);
+ // Arc de Triomphe
+ rect(x+108,420,22,50);rect(x+112,427,14,22,'#050509');rect(x+105,417,28,5);
+ // London: Houses of Parliament, Big Ben, London Eye
+ x=780;rect(x,435,128,35);rect(x+2,425,54,10);rect(x+8,415,8,20);rect(x+22,419,7,16);rect(x+38,412,8,23);
+ rect(x+61,399,17,71);rect(x+64,386,11,13);rect(x+67,374,5,12);rect(x+69,362,2,12);rect(x+65,382,9,3);
+ // clock face
+ ctx.strokeStyle='#050509';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x+69,393,4,0,Math.PI*2);ctx.stroke();
+ // London Eye
+ ctx.strokeStyle=blue;ctx.lineWidth=4;ctx.beginPath();ctx.arc(x+111,432,28,0,Math.PI*2);ctx.stroke();
+ for(let a=0;a<Math.PI*2;a+=Math.PI/6){line(x+111,432,x+111+27*Math.cos(a),432+27*Math.sin(a),blue,2)}
+ line(x+111,460,x+111,470,blue,3);line(x+99,470,x+123,470,blue,3);
+}
+function base(){
+ // central command battery
+ ctx.fillStyle=blue;ctx.beginPath();ctx.moveTo(430,470);ctx.lineTo(448,450);ctx.lineTo(470,450);ctx.lineTo(480,438);ctx.lineTo(490,450);ctx.lineTo(512,450);ctx.lineTo(530,470);ctx.closePath();ctx.fill();
+ rect(453,463,54,5,'#07123d');rect(472,444,16,9,'#5c83ff');
+ ctx.fillStyle='#9bb4ff';ctx.beginPath();ctx.arc(480,443,4,0,Math.PI*2);ctx.fill();
+}
+function drawCityLabels(){cities.forEach(c=>text(c.name,c.x,493,10,c.alive?'#7898ff':'#343b5c','center'))}
+function drawBackground(){
+ rect(0,0,W,H,'#000');text('MISSILE COMMAND',W/2,30,17,'#8099ff','center');
+ text(String(score).padStart(6,'0'),28,34,22,pink);text('HI '+String(best).padStart(6,'0'),932,34,22,pink,'right');
+ text('WAVE '+wave,480,58,12,'#a8b6e8','center');
+ // subtle starfield
+ for(let i=0;i<34;i++){let x=(i*137+41)%W,y=(i*71+83)%350;rect(x,y,2,2,'#172044')}
+ // Cidades: desenhadas diretamente no canvas, sem transformações intermediárias.
+ skyline();
+ cities.forEach(c=>{if(!c.alive){rect(c.x-47,462,94,8,'#30364c');text('LOST',c.x,455,10,'#555b70','center')}});
+ base();drawCityLabels();
+ line(0,470,W,470,blue,4);
+}
+function drawAim(){
+ ctx.strokeStyle='#a9c5ff';ctx.lineWidth=1.5;ctx.setLineDash([4,5]);ctx.beginPath();ctx.arc(aim.x,aim.y,10,0,Math.PI*2);ctx.moveTo(aim.x-18,aim.y);ctx.lineTo(aim.x+18,aim.y);ctx.moveTo(aim.x,aim.y-18);ctx.lineTo(aim.x,aim.y+18);ctx.stroke();ctx.setLineDash([]);
+}
+function addBurst(x,y,max=58,player=true){bursts.push({x,y,r:3,max,life:0.72,age:0,player});sfx.explosion()}
+function fire(){
+ if(state!=='playing'||fireCooldown>0)return;
+ const x=clamp(aim.x,8,W-8),y=clamp(aim.y,70,ground-20);
+ shots.push({x:480,y:438,tx:x,ty:y,speed:playerSpeed(),age:0});sfx.launch();
+ fireCooldown=.18;
+}
+function playerSpeed(){return 570}
+function spawnEnemy(){
+ const alive=cities.filter(c=>c.alive);if(!alive.length)return;
+ const target=alive[Math.floor(Math.random()*alive.length)];
+ const x=30+Math.random()*(W-60),y=58+Math.random()*28;
+ const tx=target.x+(Math.random()-.5)*26,ty=ground-5;
+ const dx=tx-x,dy=ty-y,len=Math.hypot(dx,dy),speed=42+wave*7+Math.random()*12;
+ enemies.push({x,y,px:x,py:y,vx:dx/len*speed,vy:dy/len*speed,trail:[]});sfx.enemy();
+}
+function update(dt){
+ if(state!=='playing')return;
+ fireCooldown=Math.max(0,fireCooldown-dt);if(fireHeld&&fireCooldown<=0)fire();spawn-=dt;
+ if(spawn<=0){spawnEnemy();spawn=Math.max(.32,1.4-wave*.08)*(0.65+Math.random()*.7)}
+ shots.forEach(s=>{s.age+=dt;const dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy),step=s.speed*dt;if(d<=step){s.x=s.tx;s.y=s.ty;s.done=true;addBurst(s.x,s.y,62,true)}else{s.x+=dx/d*step;s.y+=dy/d*step}});
+ shots=shots.filter(s=>!s.done);
+ bursts.forEach(b=>{b.age+=dt;b.r=b.max*Math.min(1,b.age/.18);});
+ bursts=bursts.filter(b=>b.age<b.life);
+ enemies.forEach(e=>{
+   e.px=e.x;e.py=e.y;e.x+=e.vx*dt;e.y+=e.vy*dt;
+   e.trail.push({x:e.x,y:e.y});if(e.trail.length>12)e.trail.shift();
+   if(e.y>=ground-5){e.dead=true;const city=cities.find(c=>c.alive&&Math.abs(c.x-e.x)<75);if(city){city.alive=false;lost++;sfx.city()}addBurst(e.x,ground-5,30,false);shake=8}
+ });
+ // Explosions destroy incoming missiles
+ enemies.forEach(e=>{if(e.dead)return;for(const b of bursts){if(!b.player)continue;const d=Math.hypot(e.x-b.x,e.y-b.y);if(d<b.r+7){e.dead=true;score+=100;break}}});
+ enemies=enemies.filter(e=>!e.dead);
+ if(cities.every(c=>!c.alive)){state='over';if(score>best){best=score;localStorage.setItem('mc-v1-best',best)}}
+ if(score>=wave*900){wave++;sfx.wave();spawn=Math.min(spawn,.25)}
+ if(shake>0)shake=Math.max(0,shake-dt*25);
+}
+function draw(){
+ ctx.save();if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+ drawBackground();
+ // enemy trails and missiles
+ enemies.forEach(e=>{
+   e.trail.forEach((p,i)=>rect(p.x,p.y,3,3,`rgba(241,91,145,${.15+i/e.trail.length*.5})`));
+   line(e.x-e.vx*.12,e.y-e.vy*.12,e.x,e.y,pink,3);rect(e.x-3,e.y-3,6,6,pink);
+ });
+ // friendly interceptors
+ shots.forEach(s=>{line(480,438,s.x,s.y,'#dce7ff',2);rect(s.x-2,s.y-2,4,4,'#fff')});
+ // blast rings
+ bursts.forEach(b=>{
+   const fade=1-b.age/b.life;ctx.globalAlpha=fade;
+   ctx.strokeStyle=b.player?yellow:'#ff9a42';ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.stroke();
+   ctx.fillStyle=b.player?'#ffed79':'#ff9a42';ctx.beginPath();ctx.arc(b.x,b.y,Math.max(2,b.r*.13),0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+ });
+ drawAim();
+ if(state==='title'||state==='over'||state==='paused'){
+   ctx.fillStyle='#000b';ctx.fillRect(160,92,640,210);ctx.strokeStyle='#5275ff';ctx.lineWidth=2;ctx.strokeRect(160,92,640,210);
+   if(state==='title'){
+    text('MISSILE COMMAND',480,143,29,'#f15b91','center');text('ARCADE V1',480,171,15,'#8ba5ff','center');
+    text('PROTEJA AS QUATRO CIDADES',480,218,15,'#fff','center');text('TOQUE NA TELA PARA COMEÇAR',480,258,14,yellow,'center');text('EFEITOS SONOROS SINTETIZADOS',480,282,9,'#8d9bc8','center');
+   }else if(state==='over'){
+    text('GAME OVER',480,145,31,pink,'center');text('PONTUAÇÃO: '+score,480,190,18,'#fff','center');text('RECORDE: '+best,480,220,15,'#a9baff','center');text('TOQUE PARA JOGAR NOVAMENTE',480,262,13,yellow,'center');
+   }else{text('PAUSADO',480,180,26,'#fff','center');text('TOQUE PARA CONTINUAR',480,225,14,yellow,'center')}
+ }
+ ctx.restore();
+}
+function reset(){
+ score=0;wave=1;lost=0;enemies=[];shots=[];bursts=[];spawn=.5;fireCooldown=0;cities.forEach(c=>c.alive=true);state='playing';
+}
+function point(ev){
+ const r=canvas.getBoundingClientRect();return{x:(ev.clientX-r.left)*W/r.width,y:(ev.clientY-r.top)*H/r.height};
+}
+let pointerDown=false,moved=false;
+canvas.addEventListener('pointerdown',e=>{
+ e.preventDefault();canvas.setPointerCapture(e.pointerId);const p=point(e);
+ if(state==='title'||state==='over'){reset();aim=p;return}
+ if(state==='paused'){state='playing';return}
+ pointerDown=true;moved=false;aim={x:clamp(p.x,8,952),y:clamp(p.y,65,450)};
+});
+canvas.addEventListener('pointermove',e=>{if(!pointerDown&&e.pointerType==='mouse')return;const p=point(e);aim={x:clamp(p.x,8,952),y:clamp(p.y,65,450)};moved=true});
+canvas.addEventListener('pointerup',e=>{if(state==='playing'&&pointerDown){const p=point(e);aim={x:clamp(p.x,8,952),y:clamp(p.y,65,450)};fire()}pointerDown=false});
+canvas.addEventListener('pointercancel',()=>pointerDown=false);
+const fireBtn=document.getElementById('fire');
+fireBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fireBtn.setPointerCapture(e.pointerId);fireHeld=true;fire()});
+fireBtn.addEventListener('pointerup',()=>fireHeld=false);
+fireBtn.addEventListener('pointercancel',()=>fireHeld=false);
+fireBtn.addEventListener('lostpointercapture',()=>fireHeld=false);
+fireBtn.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('dblclick',e=>e.preventDefault());
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')state='paused'});
+let prev=0;
+function loop(t){const dt=Math.min(.04,(t-prev)/1000||0);prev=t;update(dt);draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+})();
+</script>
+</body></html>
