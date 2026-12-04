@@ -1,1 +1,1 @@
-{"name":"Missile Command Arcade","short_name":"Missile Command","start_url":"./","display":"standalone","background_color":"#000000","theme_color":"#050509","icons":[{"src":"missile-command-icon.svg","sizes":"any","type":"image/svg+xml"}]}
+{"name":"Missile Command Arcade","short_name":"Missile Command","start_url":"./","scope":"./","display":"standalone","background_color":"#000000","theme_color":"#050509","icons":[{"src":"apple-touch-icon.png","sizes":"180x180","type":"image/png"},{"src":"missile-command-icon.svg","sizes":"any","type":"image/svg+xml"}]}
