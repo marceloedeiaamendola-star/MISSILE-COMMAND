@@ -97,41 +97,72 @@ function line(x1,y1,x2,y2,c=blue,w=3){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.line
 function rect(x,y,w,h,c=blue){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
 function text(t,x,y,size=14,color='#fff',align='left'){ctx.fillStyle=color;ctx.font=`bold ${size}px monospace`;ctx.textAlign=align;ctx.fillText(t,x,y)}
 function skyline(){
+ // Silhuetas pixel-art determinísticas: edifícios, marcos, telhados e janelas.
+ function building(x,y,w,h,detail=true){
+  rect(x,y,w,h,blue);
+  if(detail){
+   rect(x+3,y+4,Math.max(2,w-6),2,'#82a0ff');
+   for(let yy=y+9;yy<y+h-4;yy+=9)for(let xx=x+4;xx<x+w-3;xx+=7)rect(xx,yy,2,3,'#000');
+  }
+ }
+ function rubble(x,level){
+  // Entulho baixo e irregular, com blocos de concreto e pequenas faíscas.
+  const pieces=level===1?
+   [[-49,459,18,9],[-34,451,15,17],[-19,458,20,10],[1,449,17,19],[18,456,16,12],[34,461,14,7],[-6,441,9,9],[27,444,8,10]]:
+   [[-51,461,19,7],[-35,452,17,16],[-19,459,20,9],[1,447,16,21],[18,456,18,12],[37,462,13,6],[-7,440,11,11],[27,442,10,13],[-43,442,9,10],[10,438,8,9]];
+  pieces.forEach(p=>rect(x+p[0],p[1],p[2],p[3],blue));
+  rect(x-17,457,4,3,'#8aa6ff');rect(x+24,460,3,3,'#8aa6ff');
+  rect(x-8,452,3,3,'#ff9a42');rect(x+34,454,3,3,'#ff9a42');
+ }
  cities.forEach(c=>{
-  const x=c.x, col=blue;
-  ctx.strokeStyle=col;ctx.lineWidth=2;ctx.lineJoin='round';ctx.lineCap='round';
+  const x=c.x;
+  if(c.hits>=2||!c.alive){rubble(x,2);return}
+  if(c.hits===1){rubble(x,1);return}
+  ctx.fillStyle=blue;ctx.strokeStyle=blue;ctx.lineWidth=2;ctx.lineJoin='miter';
   if(c.kind==='ny'){
-   // Empire State e conjunto urbano em contornos finos
-   ctx.beginPath();ctx.moveTo(x-43,470);ctx.lineTo(x-43,438);ctx.lineTo(x-31,438);ctx.lineTo(x-31,420);ctx.lineTo(x-20,420);ctx.lineTo(x-20,432);ctx.lineTo(x-9,432);ctx.lineTo(x-9,410);ctx.lineTo(x+9,410);ctx.lineTo(x+9,397);ctx.lineTo(x+4,397);ctx.lineTo(x+4,385);ctx.lineTo(x+8,385);ctx.lineTo(x+8,372);ctx.lineTo(x+11,372);ctx.lineTo(x+11,385);ctx.lineTo(x+15,385);ctx.lineTo(x+15,397);ctx.lineTo(x+12,397);ctx.lineTo(x+12,470);ctx.moveTo(x+20,470);ctx.lineTo(x+20,430);ctx.lineTo(x+33,430);ctx.lineTo(x+33,415);ctx.lineTo(x+44,415);ctx.lineTo(x+44,470);ctx.stroke();
-   ctx.beginPath();ctx.moveTo(x-45,409);ctx.lineTo(x-45,399);ctx.lineTo(x-40,399);ctx.lineTo(x-40,389);ctx.lineTo(x-37,389);ctx.lineTo(x-37,399);ctx.lineTo(x-32,399);ctx.moveTo(x-48,409);ctx.lineTo(x-29,409);ctx.moveTo(x-39,389);ctx.lineTo(x-39,380);ctx.stroke();
+   // Nova York: Empire State, arranha-céus e Estátua da Liberdade
+   building(x-46,438,17,32);building(x-26,427,17,43);
+   building(x-5,414,24,56);rect(x+3,401,8,13);rect(x+6,391,3,10);rect(x+7,380,2,11);
+   building(x+24,433,15,37);building(x+41,442,10,28);
+   // coroa e braço elevado da estátua
+   rect(x-52,423,8,4);rect(x-50,414,4,10);rect(x-48,405,3,9);rect(x-46,400,2,6);rect(x-42,407,7,3);rect(x-44,412,5,15);
+   rect(x-51,430,16,3);
   }else if(c.kind==='dubai'){
-   ctx.beginPath();ctx.moveTo(x-43,470);ctx.lineTo(x-43,441);ctx.lineTo(x-25,441);ctx.lineTo(x-25,470);ctx.moveTo(x-16,470);ctx.lineTo(x-16,427);ctx.lineTo(x+1,427);ctx.lineTo(x+1,470);ctx.moveTo(x+7,470);ctx.lineTo(x+7,395);ctx.lineTo(x+12,376);ctx.lineTo(x+14,348);ctx.lineTo(x+16,376);ctx.lineTo(x+20,395);ctx.lineTo(x+20,470);ctx.moveTo(x+27,470);ctx.lineTo(x+27,426);ctx.quadraticCurveTo(x+58,420,x+55,470);ctx.stroke();
+   // Dubai: Burj Khalifa escalonado e hotel Burj Al Arab
+   building(x-48,445,19,25);building(x-25,433,18,37);
+   rect(x-2,414,14,56);rect(x+1,400,10,14);rect(x+4,384,5,16);rect(x+6,366,2,18);rect(x+7,352,2,14);
+   rect(x+18,441,18,29);ctx.beginPath();ctx.moveTo(x+37,470);ctx.lineTo(x+37,440);ctx.quadraticCurveTo(x+52,421,x+56,444);ctx.lineTo(x+56,470);ctx.closePath();ctx.fill();
+   line(x+46,439,x+46,470,'#8aa6ff',1);
   }else if(c.kind==='paris'){
-   ctx.beginPath();ctx.moveTo(x-47,470);ctx.lineTo(x-47,443);ctx.lineTo(x-25,443);ctx.lineTo(x-25,470);ctx.moveTo(x+27,470);ctx.lineTo(x+27,443);ctx.lineTo(x+47,443);ctx.lineTo(x+47,470);ctx.moveTo(x,354);ctx.lineTo(x-28,470);ctx.moveTo(x,354);ctx.lineTo(x+28,470);ctx.moveTo(x-21,438);ctx.lineTo(x+21,438);ctx.moveTo(x-14,408);ctx.lineTo(x+14,408);ctx.moveTo(x-7,380);ctx.lineTo(x+7,380);ctx.moveTo(x-3,354);ctx.lineTo(x+3,354);ctx.stroke();
+   // Paris: Torre Eiffel treliçada, prédios e arco
+   building(x-48,447,19,23);building(x-26,439,17,31);building(x+30,442,18,28);
+   ctx.beginPath();ctx.moveTo(x,351);ctx.lineTo(x-27,470);ctx.lineTo(x-17,470);ctx.lineTo(x,385);ctx.lineTo(x+17,470);ctx.lineTo(x+27,470);ctx.closePath();ctx.fill();
+   rect(x-17,432,34,3,'#000');rect(x-12,405,24,3,'#000');rect(x-7,378,14,3,'#000');rect(x-3,352,6,8,'#000');
+   // arco monumental
+   rect(x+3,448,21,22,blue);rect(x+8,454,11,16,'#000');
   }else if(c.kind==='london'){
-   ctx.beginPath();ctx.moveTo(x-45,470);ctx.lineTo(x-45,423);ctx.lineTo(x+4,423);ctx.lineTo(x+4,470);ctx.moveTo(x+10,470);ctx.lineTo(x+10,405);ctx.lineTo(x+27,405);ctx.lineTo(x+27,470);ctx.moveTo(x+18,405);ctx.lineTo(x+18,365);ctx.lineTo(x+21,365);ctx.lineTo(x+21,405);ctx.stroke();
-   ctx.beginPath();ctx.arc(x+42,438,22,0,Math.PI*2);ctx.stroke();
-   for(let a=0;a<Math.PI*2;a+=Math.PI/4){line(x+42,438,x+42+22*Math.cos(a),438+22*Math.sin(a),col,1)}
+   // Londres: Big Ben, Parlamento e London Eye
+   building(x-48,440,49,30);
+   for(let xx=x-43;xx<x-3;xx+=10){rect(xx,432,6,8);rect(xx+2,437,2,3,'#000')}
+   building(x+7,427,16,43);rect(x+10,412,10,15);rect(x+12,400,6,12);rect(x+14,387,2,13);rect(x+11,410,8,3,'#000');
+   ctx.strokeStyle=blue;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x+43,447,22,0,Math.PI*2);ctx.stroke();
+   for(let a=0;a<Math.PI*2;a+=Math.PI/8)line(x+43,447,x+43+22*Math.cos(a),447+22*Math.sin(a),blue,2);
+   rect(x+40,444,6,6,blue);
   }else if(c.kind==='rome'){
-   ctx.beginPath();ctx.moveTo(x-47,470);ctx.lineTo(x-47,441);ctx.lineTo(x+12,441);ctx.lineTo(x+12,470);ctx.moveTo(x-43,441);ctx.lineTo(x-43,417);ctx.lineTo(x+8,417);ctx.lineTo(x+8,441);ctx.moveTo(x-35,417);ctx.lineTo(x-35,438);ctx.moveTo(x-18,417);ctx.lineTo(x-18,438);ctx.moveTo(x-1,417);ctx.lineTo(x-1,438);ctx.moveTo(x+27,470);ctx.lineTo(x+27,431);ctx.arc(x+27,412,19,Math.PI/2,Math.PI*1.5);ctx.lineTo(x+27,393);ctx.stroke();
+   // Roma: Coliseu com arcos e campanário
+   rect(x-48,438,59,32);rect(x-45,430,53,8);
+   for(let xx=x-40;xx<x+5;xx+=12){ctx.beginPath();ctx.arc(xx+4,455,4,Math.PI,0);ctx.lineTo(xx+8,466);ctx.lineTo(xx,466);ctx.closePath();ctx.fillStyle='#000';ctx.fill()}
+   building(x+23,433,18,37);rect(x+27,422,10,11);rect(x+30,414,4,8);
   }else{
-   ctx.beginPath();ctx.moveTo(x-46,470);ctx.lineTo(x-46,431);ctx.lineTo(x-20,431);ctx.lineTo(x-20,470);ctx.moveTo(x-13,470);ctx.lineTo(x-13,439);ctx.lineTo(x+9,439);ctx.lineTo(x+9,470);ctx.moveTo(x+17,470);ctx.lineTo(x+17,424);ctx.lineTo(x+44,424);ctx.lineTo(x+44,470);ctx.moveTo(x-38,431);ctx.lineTo(x-38,405);ctx.lineTo(x-28,405);ctx.lineTo(x-28,431);ctx.moveTo(x-34,405);ctx.lineTo(x-34,389);ctx.moveTo(x+25,424);ctx.lineTo(x+25,399);ctx.lineTo(x+35,399);ctx.lineTo(x+35,424);ctx.moveTo(x+30,399);ctx.lineTo(x+30,384);ctx.stroke();
+   // Moscou: torres e cúpulas inspiradas na Praça Vermelha
+   building(x-48,442,19,28);building(x-25,435,18,35);building(x+21,440,25,30);
+   rect(x-21,424,10,11);ctx.beginPath();ctx.arc(x-16,424,6,Math.PI,0);ctx.fill();
+   rect(x-2,420,16,50);ctx.beginPath();ctx.arc(x+6,420,9,Math.PI,0);ctx.fill();rect(x+4,405,4,8);rect(x+5,398,2,7);
+   rect(x+28,430,10,10);ctx.beginPath();ctx.arc(x+33,430,6,Math.PI,0);ctx.fill();
   }
-  // Janelas e detalhes arquitetônicos em pixel-art, preservando os marcos de cada cidade
-  ctx.fillStyle=col;
-  for(let bx=x-40;bx<=x+39;bx+=13){for(let by=432;by<466;by+=11){if(Math.random()<.92)ctx.fillRect(bx,by,3,4)}}
-  // Primeiro impacto: metade superior desaba; segundo: toda a cidade vira entulho.
-  if(c.hits===1){
-   ctx.fillStyle='#000';ctx.fillRect(x-58,360,116,76);
-   ctx.fillStyle=col;
-   [[-42,427,12,8],[-26,420,17,13],[-5,426,18,9],[18,416,14,17],[35,428,13,7]].forEach(a=>ctx.fillRect(x+a[0],a[1],a[2],a[3]));
-   ctx.fillStyle='#ff9a42';ctx.fillRect(x-8,425,3,8);ctx.fillRect(x+24,419,3,7);
-  }else if(c.hits>=2||!c.alive){
-   ctx.fillStyle='#000';ctx.fillRect(x-60,350,120,120);
-   ctx.fillStyle=col;
-   [[-48,458,18,8],[-34,449,16,11],[-20,455,21,7],[-4,443,15,15],[10,452,20,9],[29,447,17,13],[-42,438,9,8],[22,435,10,10]].forEach(a=>ctx.fillRect(x+a[0],a[1],a[2],a[3]));
-   ctx.fillStyle='#ff9a42';ctx.fillRect(x-15,449,4,3);ctx.fillRect(x+31,455,3,4);
-  }
+  // Base contínua e detalhes de luz das janelas
+  rect(x-55,468,110,3,blue);
+  for(let xx=x-43;xx<=x+42;xx+=14)rect(xx,462,3,3,'#91aaff');
  });
 }
 function base(){
@@ -157,7 +188,7 @@ function drawAim(){
  ctx.strokeStyle='#a9c5ff';ctx.lineWidth=1.5;ctx.setLineDash([4,5]);ctx.beginPath();ctx.arc(aim.x,aim.y,10,0,Math.PI*2);ctx.moveTo(aim.x-18,aim.y);ctx.lineTo(aim.x+18,aim.y);ctx.moveTo(aim.x,aim.y-18);ctx.lineTo(aim.x,aim.y+18);ctx.stroke();ctx.setLineDash([]);
 }
 function addBurst(x,y,max=58,player=true){bursts.push({x,y,r:3,max,life:0.72,age:0,player});sfx.explosion()}
-function addCitySmoke(x,y=ground-12,major=false){const count=major?76:38;for(let i=0;i<count;i++)citySmoke.push({x:x+(Math.random()-.5)*(major?54:34),y:y-Math.random()*(major?26:14),vx:(Math.random()-.5)*(major?48:30),vy:-35-Math.random()*(major?100:68),life:(major?3.2:2.1)+Math.random()*(major?2.5:1.8),age:0,size:(major?5:3)+Math.random()*(major?12:8)})}
+function addCitySmoke(x,y=ground-12,major=false){const count=major?110:58;for(let i=0;i<count;i++)citySmoke.push({x:x+(Math.random()-.5)*(major?76:48),y:y-Math.random()*(major?34:20),vx:(Math.random()-.5)*(major?65:38),vy:-42-Math.random()*(major?125:78),life:(major?4.2:2.6)+Math.random()*(major?3:2),age:0,size:(major?7:4)+Math.random()*(major?16:10)})}
 function vibrateCity(){if(navigator.vibrate)navigator.vibrate([120,45,220])}
 function fire(){
  if(state!=='playing'||fireCooldown>0)return;
