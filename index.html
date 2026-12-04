@@ -80,7 +80,7 @@ const sfx={
  launch(){tone(180,.12,'square',.045,380);tone(95,.18,'triangle',.025,120)},
  explosion(){noise(.24,.055,900);tone(105,.22,'triangle',.045,-55)},
  enemy(){tone(620,.09,'sawtooth',.012,-280)},
- city(){noise(1.35,.34,650);tone(72,1.15,'sawtooth',.22,-58);tone(38,1.3,'triangle',.24,-20);setTimeout(()=>noise(.8,.2,260),100);setTimeout(()=>tone(52,.75,'triangle',.12,-25),180)}, 
+ cityFirst(){noise(.9,.19,720);tone(88,.85,'sawtooth',.13,-48);tone(48,.9,'triangle',.13,-18)},\n citySecond(){noise(2.4,.52,520);tone(58,1.8,'sawtooth',.32,-48);tone(32,2.1,'triangle',.34,-18);setTimeout(()=>noise(1.6,.38,300),110);setTimeout(()=>tone(42,1.35,'triangle',.22,-22),220);setTimeout(()=>noise(.9,.2,180),420)}, 
  wave(){tone(440,.12,'square',.025,180);setTimeout(()=>tone(660,.18,'square',.025,120),130)},
 };
 
@@ -117,8 +117,21 @@ function skyline(){
   }else{
    ctx.beginPath();ctx.moveTo(x-46,470);ctx.lineTo(x-46,431);ctx.lineTo(x-20,431);ctx.lineTo(x-20,470);ctx.moveTo(x-13,470);ctx.lineTo(x-13,439);ctx.lineTo(x+9,439);ctx.lineTo(x+9,470);ctx.moveTo(x+17,470);ctx.lineTo(x+17,424);ctx.lineTo(x+44,424);ctx.lineTo(x+44,470);ctx.moveTo(x-38,431);ctx.lineTo(x-38,405);ctx.lineTo(x-28,405);ctx.lineTo(x-28,431);ctx.moveTo(x-34,405);ctx.lineTo(x-34,389);ctx.moveTo(x+25,424);ctx.lineTo(x+25,399);ctx.lineTo(x+35,399);ctx.lineTo(x+35,424);ctx.moveTo(x+30,399);ctx.lineTo(x+30,384);ctx.stroke();
   }
-  if(c.hits>0){ctx.strokeStyle='#ff9a42';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-12,454);ctx.lineTo(x-4,444);ctx.lineTo(x+2,453);ctx.lineTo(x+9,439);ctx.stroke()}
-  if(!c.alive){ctx.strokeStyle='#26345f';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-45,466);ctx.lineTo(x-25,458);ctx.lineTo(x-8,467);ctx.lineTo(x+12,456);ctx.lineTo(x+43,466);ctx.stroke()}
+  // Janelas e detalhes arquitetônicos em pixel-art, preservando os marcos de cada cidade
+  ctx.fillStyle=col;
+  for(let bx=x-40;bx<=x+39;bx+=13){for(let by=432;by<466;by+=11){if(Math.random()<.92)ctx.fillRect(bx,by,3,4)}}
+  // Primeiro impacto: metade superior desaba; segundo: toda a cidade vira entulho.
+  if(c.hits===1){
+   ctx.fillStyle='#000';ctx.fillRect(x-58,360,116,76);
+   ctx.fillStyle=col;
+   [[-42,427,12,8],[-26,420,17,13],[-5,426,18,9],[18,416,14,17],[35,428,13,7]].forEach(a=>ctx.fillRect(x+a[0],a[1],a[2],a[3]));
+   ctx.fillStyle='#ff9a42';ctx.fillRect(x-8,425,3,8);ctx.fillRect(x+24,419,3,7);
+  }else if(c.hits>=2||!c.alive){
+   ctx.fillStyle='#000';ctx.fillRect(x-60,350,120,120);
+   ctx.fillStyle=col;
+   [[-48,458,18,8],[-34,449,16,11],[-20,455,21,7],[-4,443,15,15],[10,452,20,9],[29,447,17,13],[-42,438,9,8],[22,435,10,10]].forEach(a=>ctx.fillRect(x+a[0],a[1],a[2],a[3]));
+   ctx.fillStyle='#ff9a42';ctx.fillRect(x-15,449,4,3);ctx.fillRect(x+31,455,3,4);
+  }
  });
 }
 function base(){
@@ -144,7 +157,7 @@ function drawAim(){
  ctx.strokeStyle='#a9c5ff';ctx.lineWidth=1.5;ctx.setLineDash([4,5]);ctx.beginPath();ctx.arc(aim.x,aim.y,10,0,Math.PI*2);ctx.moveTo(aim.x-18,aim.y);ctx.lineTo(aim.x+18,aim.y);ctx.moveTo(aim.x,aim.y-18);ctx.lineTo(aim.x,aim.y+18);ctx.stroke();ctx.setLineDash([]);
 }
 function addBurst(x,y,max=58,player=true){bursts.push({x,y,r:3,max,life:0.72,age:0,player});sfx.explosion()}
-function addCitySmoke(x,y=ground-12){for(let i=0;i<22;i++)citySmoke.push({x:x+(Math.random()-.5)*24,y:y-Math.random()*10,vx:(Math.random()-.5)*22,vy:-28-Math.random()*54,life:1.8+Math.random()*1.8,age:0,size:3+Math.random()*7})}
+function addCitySmoke(x,y=ground-12,major=false){const count=major?76:38;for(let i=0;i<count;i++)citySmoke.push({x:x+(Math.random()-.5)*(major?54:34),y:y-Math.random()*(major?26:14),vx:(Math.random()-.5)*(major?48:30),vy:-35-Math.random()*(major?100:68),life:(major?3.2:2.1)+Math.random()*(major?2.5:1.8),age:0,size:(major?5:3)+Math.random()*(major?12:8)})}
 function vibrateCity(){if(navigator.vibrate)navigator.vibrate([120,45,220])}
 function fire(){
  if(state!=='playing'||fireCooldown>0)return;
@@ -173,7 +186,7 @@ function update(dt){
  enemies.forEach(e=>{
    e.px=e.x;e.py=e.y;e.x+=e.vx*dt;e.y+=e.vy*dt;
    e.trail.push({x:e.x,y:e.y});if(e.trail.length>12)e.trail.shift();
-   if(e.y>=ground-5){e.dead=true;const city=cities.find(c=>c.alive&&Math.abs(c.x-e.x)<75);if(city){city.hits++;lost++;sfx.city();addCitySmoke(city.x,e.y);vibrateCity();if(city.hits>=2)city.alive=false}addBurst(e.x,ground-5,30,false);shake=8}
+   if(e.y>=ground-5){e.dead=true;const city=cities.find(c=>c.alive&&Math.abs(c.x-e.x)<75);if(city){city.hits++;lost++;const major=city.hits>=2;if(major){sfx.citySecond();addCitySmoke(city.x,e.y,true);city.alive=false}else{sfx.cityFirst();addCitySmoke(city.x,e.y,false)}vibrateCity();}addBurst(e.x,ground-5,30,false);shake=8}
  });
  // Explosions destroy incoming missiles
  enemies.forEach(e=>{if(e.dead)return;for(const b of bursts){if(!b.player)continue;const d=Math.hypot(e.x-b.x,e.y-b.y);if(d<b.r+7){e.dead=true;score+=100;break}}});
