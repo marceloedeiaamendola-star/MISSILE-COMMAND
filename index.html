@@ -198,7 +198,7 @@ function update(dt){
  citySmoke.forEach(p=>{p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy-=7*dt;p.size+=dt*3});citySmoke=citySmoke.filter(p=>p.age<p.life);
  enemies.forEach(e=>{
    e.px=e.x;e.py=e.y;e.x+=e.vx*dt;e.y+=e.vy*dt;
-   e.trail.push({x:e.x,y:e.y});if(e.trail.length>12)e.trail.shift();
+   e.trail.push({x:e.x,y:e.y,age:0});e.trail.forEach(p=>p.age+=dt);e.trail=e.trail.filter(p=>p.age<.58);
    if(e.y>=ground-5){e.dead=true;const city=cities.filter(c=>c.alive).sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];if(city&&Math.abs(city.x-e.x)<city.hitRadius){city.hits++;lost++;const major=city.hits>=2;if(major){sfx.citySecond();addCitySmoke(city.x,e.y,true);city.alive=false}else{sfx.cityFirst();addCitySmoke(city.x,e.y,false)}vibrateCity();}addBurst(e.x,ground-5,30,false);shake=8}
  });
  // Explosions destroy incoming missiles
@@ -213,8 +213,19 @@ function draw(){
  drawBackground();
  // enemy trails and missiles
  enemies.forEach(e=>{
-   e.trail.forEach((p,i)=>rect(p.x,p.y,3,3,`rgba(241,91,145,${.15+i/e.trail.length*.5})`));
-   line(e.x-e.vx*.12,e.y-e.vy*.12,e.x,e.y,pink,3);rect(e.x-3,e.y-3,6,6,pink);
+   const speed=Math.hypot(e.vx,e.vy)||1,ux=e.vx/speed,uy=e.vy/speed,px=-uy,py=ux;
+   e.trail.forEach((p,i)=>{
+     const fade=1-p.age/.58;if(fade<=0)return;
+     const side=((i%3)-1)*2.2,x=p.x-ux*(3+p.age*14)+px*side,y=p.y-uy*(3+p.age*14)+py*side,size=2.2+fade*2.4;
+     rect(x-size/2,y-size/2,size,size,p.age<.13?'#ffe45a':p.age<.29?'#ff8a24':'#d83b20');
+     if(i%2===0)rect(x+px*3-size/2,y+py*3-size/2,Math.max(1,size-1),Math.max(1,size-1),'#a92720');
+   });
+   const tailX=e.x-ux*5,tailY=e.y-uy*5;
+   rect(tailX-2,tailY-2,4,4,'#ff8a24');rect(tailX-1,tailY-1,2,2,'#ffe45a');
+   const tipX=e.x+ux*5,tipY=e.y+uy*5,baseX=e.x-ux*4,baseY=e.y-uy*4;
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(tipX,tipY);
+   ctx.lineTo(baseX+px*2.7,baseY+py*2.7);ctx.lineTo(baseX-px*2.7,baseY-py*2.7);
+   ctx.closePath();ctx.fill();rect(e.x-1,e.y-1,2,2,'#ffffff');
  });
  // friendly interceptors
  shots.forEach(s=>{line(batteryX,438,s.x,s.y,'#dce7ff',2);rect(s.x-2,s.y-2,4,4,'#fff')});
