@@ -141,6 +141,15 @@ function skyline(){
    ctx.drawImage(cityAtlas,fr.sx,fr.sy,fr.sw,fr.sh,dx,dy,dw,dh);
    ctx.restore();drawDebris(c,true);
   }else ctx.drawImage(cityAtlas,fr.sx,fr.sy,fr.sw,fr.sh,dx,dy,dw,dh);
+  // Pequenos recortes escuros reforçam janelas e a leitura de pixel-art.
+  ctx.fillStyle='#02050e';
+  const rows=Math.max(2,Math.floor(dh/13)),cols=Math.max(3,Math.floor(dw/12));
+  for(let row=0;row<rows;row++){
+   for(let col=0;col<cols;col++){
+    const wx=dx+5+col*((dw-10)/cols),wy=ground-dh*.48+row*7;
+    if(wy<ground-4 && wx<dx+dw-3)ctx.fillRect(Math.round(wx),Math.round(wy),2,3);
+   }
+  }
  });
 }
 function base(){
