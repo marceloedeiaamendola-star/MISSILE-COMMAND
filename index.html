@@ -28,7 +28,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-acti
 #rotate{display:none;position:fixed;inset:0;background:#050509;color:#fff;z-index:10;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:18px;line-height:1.6}
 @media(orientation:portrait) and (max-width:700px){#rotate{display:flex}}
 @media (max-height:420px){#fire{width:48px;height:48px;right:2%;bottom:1%}#hint{bottom:2%}}
-#donate{display:none;position:absolute;left:50%;bottom:18%;transform:translateX(-50%);border:2px solid #6d91ff;background:#10245e;color:#dce6ff;padding:7px 16px;font:bold clamp(9px,1.25vw,12px) monospace;letter-spacing:1px;border-radius:4px;box-shadow:0 0 12px #3868ff55;touch-action:manipulation}
+#donate{display:none;position:absolute;left:50%;top:52.2%;bottom:auto;transform:translate(-50%,-50%);border:2px solid #6d91ff;background:#10245e;color:#dce6ff;padding:5px 13px;font:bold clamp(9px,1.25vw,12px) monospace;letter-spacing:1px;border-radius:4px;box-shadow:0 0 12px #3868ff55;touch-action:manipulation}
 #donation{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#000f;color:#fff;text-align:center;padding:14px}
 #donation.hidden{display:none}
 #donation h2{color:var(--pink);font-size:clamp(18px,3vw,28px);margin:0}
@@ -89,132 +89,66 @@ const sfx={
 };
 
 const cities=[
- {x:117,name:'NEW YORK',hits:0,alive:true,kind:'ny'},
- {x:232,name:'MOSCOW',hits:0,alive:true,kind:'moscow'},
- {x:336,name:'DUBAI',hits:0,alive:true,kind:'dubai'},
- {x:577,name:'PARIS',hits:0,alive:true,kind:'paris'},
- {x:706,name:'ROME',hits:0,alive:true,kind:'rome'},
- {x:812,name:'LONDON',hits:0,alive:true,kind:'london'}
+ {x:117,art:0,width:96,name:'NEW YORK',hits:0,alive:true,kind:'ny',hitRadius:62},
+ {x:232,art:1,width:61,name:'MOSCOW',hits:0,alive:true,kind:'moscow',hitRadius:45},
+ {x:336,art:2,width:85,name:'DUBAI',hits:0,alive:true,kind:'dubai',hitRadius:52},
+ {x:586,art:3,width:102,name:'PARIS',hits:0,alive:true,kind:'paris',hitRadius:66},
+ {x:711,art:4,width:81,name:'ROME',hits:0,alive:true,kind:'rome',hitRadius:55},
+ {x:831,art:5,width:117,name:'LONDON',hits:0,alive:true,kind:'london',hitRadius:73}
 ];
+const cityAtlas=new Image();
+cityAtlas.src='data:image/png;base64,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';
+const citySpriteFrames=[
+ {sx:5,sy:0,sw:185,sh:111},
+ {sx:195,sy:0,sw:117,sh:87},
+ {sx:317,sy:0,sw:163,sh:136},
+ {sx:485,sy:0,sw:196,sh:117},
+ {sx:686,sy:0,sw:156,sh:65},
+ {sx:847,sy:0,sw:225,sh:111}
+];
+const cityScaleX=W/1848,cityScaleY=H/851;
+const batteryX=465;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function line(x1,y1,x2,y2,c=blue,w=3){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='square';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
 function rect(x,y,w,h,c=blue){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
 function text(t,x,y,size=14,color='#fff',align='left'){ctx.fillStyle=color;ctx.font=`bold ${size}px monospace`;ctx.textAlign=align;ctx.fillText(t,x,y)}
 function skyline(){
- // Cidades em traços finos de pixel-art: fachadas vazadas, janelas e marcos reconhecíveis.
- function outline(x,y,w,h){ctx.fillStyle=blue;ctx.fillRect(x,y,w,h)}
- function win(x,y,w=3,h=5){rect(x,y,w,h,'#000')}
- function windows(x,y,cols,rows,dx=8,dy=10,w=2,h=4){
-  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)win(x+c*dx,y+r*dy,w,h);
- }
- function roofline(x,y,w){
-  line(x,y,x+w,y,blue,2);line(x+3,y-4,x+w-3,y-4,blue,1);
- }
- function rubble(x,level){
-  const pieces=level===1?
-   [[-52,459,-39,450],[-39,450,-26,462],[-26,462,-12,451],[-12,451,0,465],[-46,441,-35,449],[-20,444,-8,451]]:
-   [[-53,463,-39,454],[-39,454,-25,464],[-25,464,-11,450],[-11,450,3,464],[3,464,18,455],[18,455,34,463],[34,463,51,453],[-48,447,-38,455],[-30,445,-17,452],[-4,440,8,451],[13,442,25,453],[32,445,44,455]];
-  pieces.forEach(p=>line(x+p[0],p[1],x+p[2],p[3],blue,3));
-  [[-45,458],[-29,451],[-8,459],[12,455],[38,458],[-17,443],[27,445]].forEach(p=>rect(x+p[0],p[1],4,3,blue));
-  if(level===1)line(x-51,468,x-3,468,blue,2);else line(x-51,468,x+51,468,blue,2);
-  if(level===2){line(x-34,438,x-19,450,blue,2);line(x+8,437,x+22,451,blue,2)}
+ ctx.imageSmoothingEnabled=false;
+ function drawDebris(c,half){
+  const fr=citySpriteFrames[c.art],dw=fr.sw*cityScaleX,dx=c.x-dw/2;
+  const area=half?dw*.5:dw;
+  const pieces=half?
+   [[.02,.82,.26,.18],[.24,.69,.22,.31],[.47,.88,.18,.12],[.12,.58,.15,.12]]:
+   [[.01,.84,.16,.16],[.14,.70,.16,.30],[.29,.82,.18,.18],[.46,.66,.18,.34],[.64,.80,.16,.20],[.79,.88,.19,.12],[.34,.55,.12,.12],[.70,.58,.13,.18]];
+  pieces.forEach(p=>{
+   const px=dx+p[0]*area,py=470-p[1]*34;
+   rect(px,py,Math.max(3,p[2]*area),Math.max(3,p[3]*34),blue);
+  });
+  line(dx,469,dx+area,469,blue,2);
+  if(!half){line(dx+dw*.22,448,dx+dw*.35,460,blue,2);line(dx+dw*.65,442,dx+dw*.78,455,blue,2)}
+  rect(dx+area*.48,460,3,3,'#91aaff');
  }
  cities.forEach(c=>{
-  const x=c.x;
-  if(c.hits>=2||!c.alive){rubble(x,2);return}
-  ctx.strokeStyle=blue;ctx.fillStyle=blue;ctx.lineWidth=2;ctx.lineJoin='miter';ctx.lineCap='square';
-  if(c.kind==='ny'){
-   // Nova York: Estátua da Liberdade, Empire State e edifícios residenciais.
-   // prédios baixos e fachadas vazadas
-   outline(x-43,439,16,31);roofline(x-43,439,16);windows(x-39,446,2,2,7,10);
-   outline(x-23,430,17,40);roofline(x-23,430,17);windows(x-19,437,2,3,7,9);
-   outline(x+22,437,16,33);roofline(x+22,437,16);windows(x+26,444,2,2,7,10);
-   outline(x+41,444,10,26);windows(x+44,450,1,2,7,10);
-   // Empire State Building com recuos, coroa e antena
-   ctx.beginPath();ctx.moveTo(x-4,470);ctx.lineTo(x-4,413);ctx.lineTo(x-1,413);ctx.lineTo(x-1,402);ctx.lineTo(x+2,402);ctx.lineTo(x+2,390);ctx.lineTo(x+5,390);ctx.lineTo(x+5,378);ctx.lineTo(x+8,378);ctx.lineTo(x+8,390);ctx.lineTo(x+11,390);ctx.lineTo(x+11,402);ctx.lineTo(x+14,402);ctx.lineTo(x+14,413);ctx.lineTo(x+17,413);ctx.lineTo(x+17,470);ctx.closePath();ctx.fill();
-   line(x+8,378,x+8,365,blue,2);line(x+6,365,x+10,365,blue,2);
-   for(let yy=419;yy<464;yy+=9){win(x,yy,2,4);win(x+9,yy,2,4)}
-   // Estátua: pedestal, túnica, braço e tocha
-   outline(x-55,452,10,18);line(x-54,452,x-49,444,blue,2);line(x-49,444,x-44,451,blue,2);
-   line(x-50,444,x-51,432,blue,2);line(x-51,432,x-56,425,blue,2);line(x-51,432,x-46,426,blue,2);
-   line(x-46,426,x-46,416,blue,2);line(x-49,414,x-43,414,blue,2);line(x-49,414,x-46,409,blue,2);
-   line(x-57,470,x-40,470,blue,2);
-  }else if(c.kind==='dubai'){
-   // Dubai: torre Burj Khalifa escalonada, torres e hotel Burj Al Arab.
-   outline(x-48,446,16,24);windows(x-44,452,2,2,7,9);
-   outline(x-27,437,17,33);roofline(x-27,437,17);windows(x-23,444,2,2,7,10);
-   // Burj Khalifa em segmentos estreitos
-   ctx.beginPath();ctx.moveTo(x-4,470);ctx.lineTo(x-4,420);ctx.lineTo(x-1,420);ctx.lineTo(x-1,404);ctx.lineTo(x+2,404);ctx.lineTo(x+2,388);ctx.lineTo(x+5,388);ctx.lineTo(x+5,372);ctx.lineTo(x+7,372);ctx.lineTo(x+7,353);ctx.lineTo(x+9,353);ctx.lineTo(x+9,372);ctx.lineTo(x+11,372);ctx.lineTo(x+11,388);ctx.lineTo(x+14,388);ctx.lineTo(x+14,404);ctx.lineTo(x+17,404);ctx.lineTo(x+17,420);ctx.lineTo(x+20,420);ctx.lineTo(x+20,470);ctx.closePath();ctx.fill();
-   line(x+8,353,x+8,343,blue,2);
-   for(let yy=426;yy<465;yy+=9){line(x-1,yy,x+17,yy,blue,1);win(x+4,yy+2,2,4);win(x+11,yy+2,2,4)}
-   // Burj Al Arab: vela curva em contorno, travessa interna
-   ctx.beginPath();ctx.moveTo(x+30,470);ctx.lineTo(x+30,438);ctx.quadraticCurveTo(x+38,414,x+53,426);ctx.quadraticCurveTo(x+43,430,x+41,449);ctx.lineTo(x+41,470);ctx.stroke();
-   line(x+30,438,x+41,449,blue,1);line(x+34,441,x+38,470,blue,1);
-   outline(x+45,449,10,21);
-  }else if(c.kind==='paris'){
-   // Paris: Torre Eiffel treliçada, edifícios e Arco do Triunfo.
-   outline(x-49,447,18,23);windows(x-45,453,2,2,7,9);
-   outline(x-27,440,16,30);windows(x-23,446,2,2,7,10);
-   // Torre Eiffel: contorno, três plataformas e treliça
-   ctx.beginPath();ctx.moveTo(x,350);ctx.lineTo(x-29,470);ctx.lineTo(x+29,470);ctx.closePath();ctx.fill();ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(x,361);ctx.lineTo(x-23,466);ctx.lineTo(x+23,466);ctx.closePath();ctx.fill();ctx.strokeStyle=blue;
-   line(x-25,452,x+25,452,blue,2);line(x-18,425,x+18,425,blue,2);line(x-11,397,x+11,397,blue,2);line(x-5,371,x+5,371,blue,2);
-   line(x-25,452,x+18,425,blue,1);line(x+25,452,x-18,425,blue,1);line(x-18,425,x+11,397,blue,1);line(x+18,425,x-11,397,blue,1);
-   line(x-10,470,x+10,470,blue,3);line(x-4,350,x+4,350,blue,2);
-   // Arco do Triunfo
-   ctx.beginPath();ctx.moveTo(x+28,470);ctx.lineTo(x+28,444);ctx.quadraticCurveTo(x+39,429,x+50,444);ctx.lineTo(x+50,470);ctx.stroke();
-   line(x+28,444,x+50,444,blue,2);line(x+34,470,x+34,449,blue,1);line(x+44,470,x+44,449,blue,1);
-  }else if(c.kind==='london'){
-   // Londres: Parlamento, Big Ben e London Eye.
-   // Houses of Parliament
-   outline(x-49,441,51,29);line(x-49,441,x-42,433,blue,2);line(x-42,433,x-35,441,blue,2);
-   for(let xx=x-43;xx<x-3;xx+=9){line(xx,449,xx,466,blue,1);line(xx+4,449,xx+4,466,blue,1)}
-   line(x-50,448,x+2,448,blue,1);line(x-50,460,x+2,460,blue,1);
-   // Big Ben
-   outline(x+7,427,16,43);outline(x+10,411,10,16);line(x+10,411,x+15,403,blue,2);line(x+15,403,x+20,411,blue,2);
-   outline(x+12,416,6,7);ctx.beginPath();ctx.arc(x+15,420,2,0,Math.PI*2);ctx.stroke();line(x+15,416,x+15,424,blue,1);
-   line(x+15,403,x+15,389,blue,2);line(x+12,389,x+18,389,blue,2);
-   // London Eye e raios
-   ctx.beginPath();ctx.arc(x+44,447,22,0,Math.PI*2);ctx.stroke();
-   for(let a=0;a<Math.PI*2;a+=Math.PI/8){line(x+44,447,x+44+22*Math.cos(a),447+22*Math.sin(a),blue,1)}
-   for(let a=0;a<Math.PI*2;a+=Math.PI/4){const gx=x+44+24*Math.cos(a),gy=447+24*Math.sin(a);line(gx-2,gy-2,gx+2,gy+2,blue,2)}
-   ctx.beginPath();ctx.arc(x+44,447,3,0,Math.PI*2);ctx.stroke();
-  }else if(c.kind==='rome'){
-   // Roma: Coliseu com arcadas e campanário.
-   ctx.beginPath();ctx.moveTo(x-50,470);ctx.lineTo(x-50,448);ctx.quadraticCurveTo(x-46,430,x-35,438);ctx.lineTo(x+5,438);ctx.quadraticCurveTo(x+16,430,x+18,448);ctx.lineTo(x+18,470);ctx.stroke();
-   line(x-49,448,x+17,448,blue,2);line(x-48,458,x+17,458,blue,1);
-   for(let xx=x-43;xx<=x+9;xx+=11){ctx.beginPath();ctx.arc(xx+4,461,4,Math.PI,0);ctx.stroke();line(xx,461,xx,469,blue,1);line(xx+8,461,xx+8,469,blue,1)}
-   outline(x+27,435,14,35);outline(x+30,421,8,14);line(x+34,421,x+34,411,blue,2);line(x+31,411,x+37,411,blue,2);
-   windows(x+31,440,1,2,7,11);
-  }else{
-   // Moscou: torres do Kremlin e cúpulas em linhas escalonadas.
-   outline(x-50,444,17,26);outline(x-27,438,17,32);outline(x+24,443,22,27);
-   windows(x-46,450,2,2,7,9);windows(x-23,444,2,2,7,9);
-   // torre com telhado e pináculo
-   line(x-8,470,x-8,429,blue,2);line(x-8,429,x-3,418,blue,2);line(x-3,418,x+2,429,blue,2);line(x+2,429,x+2,470,blue,2);
-   line(x-4,418,x-4,406,blue,2);line(x-6,406,x-2,406,blue,2);
-   // cúpulas
-   ctx.beginPath();ctx.moveTo(x+5,470);ctx.lineTo(x+5,434);ctx.quadraticCurveTo(x+6,414,x+15,422);ctx.quadraticCurveTo(x+23,414,x+24,434);ctx.lineTo(x+24,470);ctx.stroke();
-   line(x+15,422,x+15,411,blue,2);line(x+12,411,x+18,411,blue,2);
-   line(x+34,443,x+34,432,blue,2);ctx.beginPath();ctx.arc(x+35,431,7,Math.PI,0);ctx.stroke();
-  }
-  // plataforma fina contínua sob cada cidade
-  line(x-55,470,x+55,470,blue,2);
-  // Primeiro impacto: metade esquerda é reduzida a detritos; a metade direita permanece inteira.
+  const fr=citySpriteFrames[c.art],dw=fr.sw*cityScaleX,dh=fr.sh*cityScaleY;
+  const dx=c.x-dw/2,dy=ground-dh;
+  if(c.hits>=2||!c.alive){drawDebris(c,false);return}
+  if(!cityAtlas.complete||!cityAtlas.naturalWidth)return;
   if(c.hits===1){
-   ctx.fillStyle='#000';ctx.fillRect(x-57,343,57,127);
-   rubble(x,1);
-  }
+   ctx.save();ctx.beginPath();ctx.rect(dx+dw*.5,dy,dw*.5,dh);ctx.clip();
+   ctx.drawImage(cityAtlas,fr.sx,fr.sy,fr.sw,fr.sh,dx,dy,dw,dh);
+   ctx.restore();drawDebris(c,true);
+  }else ctx.drawImage(cityAtlas,fr.sx,fr.sy,fr.sw,fr.sh,dx,dy,dw,dh);
  });
 }
 function base(){
- // Bateria reduzida a 40 px: permanece um intervalo visível para as duas cidades próximas.
+ // Bateria compacta, centralizada no vão entre as cidades 3 e 4.
  ctx.fillStyle=blue;ctx.beginPath();
- ctx.moveTo(460,470);ctx.lineTo(466,461);ctx.lineTo(474,461);
- ctx.lineTo(478,451);ctx.lineTo(482,451);ctx.lineTo(486,461);
- ctx.lineTo(494,461);ctx.lineTo(500,470);ctx.closePath();ctx.fill();
- rect(468,465,24,3,'#07123d');
- rect(477,454,6,6,'#5c83ff');
- ctx.fillStyle='#9bb4ff';ctx.beginPath();ctx.arc(480,451,2.5,0,Math.PI*2);ctx.fill();
+ ctx.moveTo(batteryX-27,470);ctx.lineTo(batteryX-18,458);ctx.lineTo(batteryX-9,458);
+ ctx.lineTo(batteryX-4,448);ctx.lineTo(batteryX+4,448);ctx.lineTo(batteryX+9,458);
+ ctx.lineTo(batteryX+18,458);ctx.lineTo(batteryX+27,470);ctx.closePath();ctx.fill();
+ rect(batteryX-18,464,36,4,'#07123d');
+ rect(batteryX-4,452,8,7,'#5c83ff');
+ ctx.fillStyle='#9bb4ff';ctx.beginPath();ctx.arc(batteryX,449,3,0,Math.PI*2);ctx.fill();
 }
 function drawCityLabels(){}
 function drawBackground(){
@@ -238,7 +172,7 @@ function vibrateCity(){if(navigator.vibrate)navigator.vibrate([120,45,220])}
 function fire(){
  if(state!=='playing'||fireCooldown>0)return;
  const x=clamp(aim.x,8,W-8),y=clamp(aim.y,70,ground-20);
- shots.push({x:480,y:438,tx:x,ty:y,speed:playerSpeed(),age:0});sfx.launch();
+ shots.push({x:batteryX,y:438,tx:x,ty:y,speed:playerSpeed(),age:0});sfx.launch();
  fireCooldown=.18;
 }
 function playerSpeed(){return 570}
@@ -262,7 +196,7 @@ function update(dt){
  enemies.forEach(e=>{
    e.px=e.x;e.py=e.y;e.x+=e.vx*dt;e.y+=e.vy*dt;
    e.trail.push({x:e.x,y:e.y});if(e.trail.length>12)e.trail.shift();
-   if(e.y>=ground-5){e.dead=true;const city=cities.find(c=>c.alive&&Math.abs(c.x-e.x)<75);if(city){city.hits++;lost++;const major=city.hits>=2;if(major){sfx.citySecond();addCitySmoke(city.x,e.y,true);city.alive=false}else{sfx.cityFirst();addCitySmoke(city.x,e.y,false)}vibrateCity();}addBurst(e.x,ground-5,30,false);shake=8}
+   if(e.y>=ground-5){e.dead=true;const city=cities.filter(c=>c.alive).sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];if(city&&Math.abs(city.x-e.x)<city.hitRadius){city.hits++;lost++;const major=city.hits>=2;if(major){sfx.citySecond();addCitySmoke(city.x,e.y,true);city.alive=false}else{sfx.cityFirst();addCitySmoke(city.x,e.y,false)}vibrateCity();}addBurst(e.x,ground-5,30,false);shake=8}
  });
  // Explosions destroy incoming missiles
  enemies.forEach(e=>{if(e.dead)return;for(const b of bursts){if(!b.player)continue;const d=Math.hypot(e.x-b.x,e.y-b.y);if(d<b.r+7){e.dead=true;score+=100;break}}});
@@ -280,7 +214,7 @@ function draw(){
    line(e.x-e.vx*.12,e.y-e.vy*.12,e.x,e.y,pink,3);rect(e.x-3,e.y-3,6,6,pink);
  });
  // friendly interceptors
- shots.forEach(s=>{line(480,438,s.x,s.y,'#dce7ff',2);rect(s.x-2,s.y-2,4,4,'#fff')});
+ shots.forEach(s=>{line(batteryX,438,s.x,s.y,'#dce7ff',2);rect(s.x-2,s.y-2,4,4,'#fff')});
  // Fumaça persistente das cidades destruídas
  citySmoke.forEach(p=>{const a=Math.max(0,1-p.age/p.life)*.38;ctx.fillStyle=`rgba(150,160,180,${a})`;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()});
  // blast rings
@@ -295,7 +229,7 @@ function draw(){
    ctx.fillStyle='#000b';ctx.fillRect(160,92,640,210);ctx.strokeStyle='#5275ff';ctx.lineWidth=2;ctx.strokeRect(160,92,640,210);
    if(state==='title'){
     text('MISSILE COMMAND',480,143,29,'#f15b91','center');text('ARCADE V1',480,171,15,'#8ba5ff','center');
-    text('PROTEJA AS SEIS CIDADES',480,218,15,'#fff','center');text('TOQUE NA TELA PARA COMEÇAR',480,258,14,yellow,'center');text('EFEITOS SONOROS SINTETIZADOS',480,282,9,'#8d9bc8','center');
+    text('PROTEJA AS SEIS CIDADES',480,218,15,'#fff','center');text('TOQUE NA TELA PARA COMEÇAR',480,258,14,yellow,'center');
    }else if(state==='over'){
     text('GAME OVER',480,145,31,pink,'center');text('PONTUAÇÃO: '+score,480,190,18,'#fff','center');text('RECORDE: '+best,480,220,15,'#a9baff','center');text('TOQUE PARA JOGAR NOVAMENTE',480,262,13,yellow,'center');
    }else{text('PAUSADO',480,180,26,'#fff','center');text('TOQUE PARA CONTINUAR',480,225,14,yellow,'center')}
