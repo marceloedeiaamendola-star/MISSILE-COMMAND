@@ -89,12 +89,12 @@ const sfx={
 };
 
 const cities=[
- {x:80,name:'NEW YORK',hits:0,alive:true,kind:'ny'},
- {x:240,name:'DUBAI',hits:0,alive:true,kind:'dubai'},
- {x:400,name:'PARIS',hits:0,alive:true,kind:'paris'},
- {x:560,name:'LONDON',hits:0,alive:true,kind:'london'},
- {x:720,name:'ROME',hits:0,alive:true,kind:'rome'},
- {x:880,name:'MOSCOW',hits:0,alive:true,kind:'moscow'}
+ {x:117,name:'NEW YORK',hits:0,alive:true,kind:'ny'},
+ {x:232,name:'CITY 2',hits:0,alive:true,kind:'dubai'},
+ {x:336,name:'DUBAI',hits:0,alive:true,kind:'city3'},
+ {x:577,name:'PARIS',hits:0,alive:true,kind:'paris'},
+ {x:706,name:'ROME',hits:0,alive:true,kind:'rome'},
+ {x:812,name:'LONDON',hits:0,alive:true,kind:'london'}
 ];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function line(x1,y1,x2,y2,c=blue,w=3){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='square';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
@@ -102,8 +102,8 @@ function rect(x,y,w,h,c=blue){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.ro
 function text(t,x,y,size=14,color='#fff',align='left'){ctx.fillStyle=color;ctx.font=`bold ${size}px monospace`;ctx.textAlign=align;ctx.fillText(t,x,y)}
 function skyline(){
  // Cidades em traços finos de pixel-art: fachadas vazadas, janelas e marcos reconhecíveis.
- function outline(x,y,w,h){ctx.strokeStyle=blue;ctx.lineWidth=2;ctx.strokeRect(x,y,w,h)}
- function win(x,y,w=3,h=5){rect(x,y,w,h,blue)}
+ function outline(x,y,w,h){ctx.fillStyle=blue;ctx.fillRect(x,y,w,h)}
+ function win(x,y,w=3,h=5){rect(x,y,w,h,'#000')}
  function windows(x,y,cols,rows,dx=8,dy=10,w=2,h=4){
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)win(x+c*dx,y+r*dy,w,h);
  }
@@ -131,7 +131,7 @@ function skyline(){
    outline(x+22,437,16,33);roofline(x+22,437,16);windows(x+26,444,2,2,7,10);
    outline(x+41,444,10,26);windows(x+44,450,1,2,7,10);
    // Empire State Building com recuos, coroa e antena
-   ctx.beginPath();ctx.moveTo(x-4,470);ctx.lineTo(x-4,413);ctx.lineTo(x-1,413);ctx.lineTo(x-1,402);ctx.lineTo(x+2,402);ctx.lineTo(x+2,390);ctx.lineTo(x+5,390);ctx.lineTo(x+5,378);ctx.lineTo(x+8,378);ctx.lineTo(x+8,390);ctx.lineTo(x+11,390);ctx.lineTo(x+11,402);ctx.lineTo(x+14,402);ctx.lineTo(x+14,413);ctx.lineTo(x+17,413);ctx.lineTo(x+17,470);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(x-4,470);ctx.lineTo(x-4,413);ctx.lineTo(x-1,413);ctx.lineTo(x-1,402);ctx.lineTo(x+2,402);ctx.lineTo(x+2,390);ctx.lineTo(x+5,390);ctx.lineTo(x+5,378);ctx.lineTo(x+8,378);ctx.lineTo(x+8,390);ctx.lineTo(x+11,390);ctx.lineTo(x+11,402);ctx.lineTo(x+14,402);ctx.lineTo(x+14,413);ctx.lineTo(x+17,413);ctx.lineTo(x+17,470);ctx.closePath();ctx.fill();
    line(x+8,378,x+8,365,blue,2);line(x+6,365,x+10,365,blue,2);
    for(let yy=419;yy<464;yy+=9){win(x,yy,2,4);win(x+9,yy,2,4)}
    // Estátua: pedestal, túnica, braço e tocha
@@ -144,7 +144,7 @@ function skyline(){
    outline(x-48,446,16,24);windows(x-44,452,2,2,7,9);
    outline(x-27,437,17,33);roofline(x-27,437,17);windows(x-23,444,2,2,7,10);
    // Burj Khalifa em segmentos estreitos
-   ctx.beginPath();ctx.moveTo(x-4,470);ctx.lineTo(x-4,420);ctx.lineTo(x-1,420);ctx.lineTo(x-1,404);ctx.lineTo(x+2,404);ctx.lineTo(x+2,388);ctx.lineTo(x+5,388);ctx.lineTo(x+5,372);ctx.lineTo(x+7,372);ctx.lineTo(x+7,353);ctx.lineTo(x+9,353);ctx.lineTo(x+9,372);ctx.lineTo(x+11,372);ctx.lineTo(x+11,388);ctx.lineTo(x+14,388);ctx.lineTo(x+14,404);ctx.lineTo(x+17,404);ctx.lineTo(x+17,420);ctx.lineTo(x+20,420);ctx.lineTo(x+20,470);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(x-4,470);ctx.lineTo(x-4,420);ctx.lineTo(x-1,420);ctx.lineTo(x-1,404);ctx.lineTo(x+2,404);ctx.lineTo(x+2,388);ctx.lineTo(x+5,388);ctx.lineTo(x+5,372);ctx.lineTo(x+7,372);ctx.lineTo(x+7,353);ctx.lineTo(x+9,353);ctx.lineTo(x+9,372);ctx.lineTo(x+11,372);ctx.lineTo(x+11,388);ctx.lineTo(x+14,388);ctx.lineTo(x+14,404);ctx.lineTo(x+17,404);ctx.lineTo(x+17,420);ctx.lineTo(x+20,420);ctx.lineTo(x+20,470);ctx.closePath();ctx.fill();
    line(x+8,353,x+8,343,blue,2);
    for(let yy=426;yy<465;yy+=9){line(x-1,yy,x+17,yy,blue,1);win(x+4,yy+2,2,4);win(x+11,yy+2,2,4)}
    // Burj Al Arab: vela curva em contorno, travessa interna
@@ -156,7 +156,7 @@ function skyline(){
    outline(x-49,447,18,23);windows(x-45,453,2,2,7,9);
    outline(x-27,440,16,30);windows(x-23,446,2,2,7,10);
    // Torre Eiffel: contorno, três plataformas e treliça
-   ctx.beginPath();ctx.moveTo(x,350);ctx.lineTo(x-29,470);ctx.moveTo(x,350);ctx.lineTo(x+29,470);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(x,350);ctx.lineTo(x-29,470);ctx.lineTo(x+29,470);ctx.closePath();ctx.fill();ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(x,361);ctx.lineTo(x-23,466);ctx.lineTo(x+23,466);ctx.closePath();ctx.fill();ctx.strokeStyle=blue;
    line(x-25,452,x+25,452,blue,2);line(x-18,425,x+18,425,blue,2);line(x-11,397,x+11,397,blue,2);line(x-5,371,x+5,371,blue,2);
    line(x-25,452,x+18,425,blue,1);line(x+25,452,x-18,425,blue,1);line(x-18,425,x+11,397,blue,1);line(x+18,425,x-11,397,blue,1);
    line(x-10,470,x+10,470,blue,3);line(x-4,350,x+4,350,blue,2);
