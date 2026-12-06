@@ -53,7 +53,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-acti
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false});
 const W=960,H=540,ground=470,blue='#3868ff',pink='#f15b91',yellow='#ffd52b';
 let state='title',score=0,best=Number(localStorage.getItem('mc-v1-best')||0),wave=1,lost=0,fireHeld=false;
-let ammo=50,ammoLimit=50,enemyLimit=75,enemiesLaunched=0;
+let ammo=50,ammoLimit=50,enemyLimit=75,enemiesLaunched=0,tomahawkIndex=Math.floor(Math.random()*75);
 let citySmoke=[];
 let aim={x:480,y:245},enemies=[],shots=[],bursts=[],particles=[],last=0,spawn=0,fireCooldown=0,shake=0;
 let audioCtx=null;
@@ -185,8 +185,8 @@ function spawnEnemy(){
  if(enemiesLaunched>=enemyLimit)return;
  const x=30+Math.random()*(W-60),y=58+Math.random()*28;
  const tx=20+Math.random()*(W-40),ty=ground-5;
- const dx=tx-x,dy=ty-y,len=Math.hypot(dx,dy),speed=30+(wave-1)*2+Math.random()*13;
- enemies.push({x,y,px:x,py:y,vx:dx/len*speed,vy:dy/len*speed,trail:[],splitPending:Math.random()<0.10,splitAt:y+(ground-5-y)*(0.35+Math.random()*0.30)});enemiesLaunched++;sfx.enemy();
+ const dx=tx-x,dy=ty-y,len=Math.hypot(dx,dy),normalMaxSpeed=43+(wave-1)*2,isTomahawk=enemiesLaunched===tomahawkIndex,speed=isTomahawk?normalMaxSpeed*1.3:30+(wave-1)*2+Math.random()*13;
+ enemies.push({x,y,px:x,py:y,vx:dx/len*speed,vy:dy/len*speed,trail:[],isTomahawk,splitPending:Math.random()<0.10,splitAt:y+(ground-5-y)*(0.35+Math.random()*0.30)});enemiesLaunched++;sfx.enemy();
 }
 function update(dt){
  if(state!=='playing')return;
@@ -203,7 +203,7 @@ function update(dt){
     e.splitPending=false;
     const childSpeed=Math.hypot(e.vx,e.vy)||1,childTx=20+Math.random()*(W-40),childTy=ground-5;
     const childDx=childTx-e.x,childDy=childTy-e.y,childLen=Math.hypot(childDx,childDy)||1;
-    enemies.push({x:e.x,y:e.y,px:e.x,py:e.y,vx:childDx/childLen*childSpeed,vy:childDy/childLen*childSpeed,trail:[],splitPending:false});
+    enemies.push({x:e.x,y:e.y,px:e.x,py:e.y,vx:childDx/childLen*childSpeed,vy:childDy/childLen*childSpeed,trail:[],isTomahawk:false,splitPending:false});
    }
    e.trail.push({x:e.x,y:e.y,age:0});e.trail.forEach(p=>p.age+=dt);e.trail=e.trail.filter(p=>p.age<.58);
    if(e.y>=ground-5){e.dead=true;const city=cities.filter(c=>c.alive).sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];if(city&&Math.abs(city.x-e.x)<city.hitRadius){city.hits++;lost++;const major=city.hits>=2;if(major){sfx.citySecond();addCitySmoke(city.x,e.y,true);city.alive=false}else{sfx.cityFirst();addCitySmoke(city.x,e.y,false)}vibrateCity();}addBurst(e.x,ground-5,30,false);shake=8}
@@ -213,7 +213,7 @@ function update(dt){
  enemies=enemies.filter(e=>!e.dead);
  if(cities.every(c=>!c.alive)){state='over';if(score>best){best=score;localStorage.setItem('mc-v1-best',best)}}
  if(enemiesLaunched>=enemyLimit&&enemies.length===0){
-   wave++;ammoLimit=Math.ceil(ammoLimit*1.05);ammo=ammoLimit;enemyLimit=Math.ceil(enemyLimit*1.10);enemiesLaunched=0;spawn=1.2;sfx.wave();
+   wave++;ammoLimit=Math.ceil(ammoLimit*1.05);ammo=ammoLimit;enemyLimit=Math.ceil(enemyLimit*1.10);enemiesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);spawn=1.2;sfx.wave();
  }
  
 }
@@ -226,15 +226,16 @@ function draw(){
    e.trail.forEach((p,i)=>{
      const fade=1-p.age/.58;if(fade<=0)return;
      const side=((i%3)-1)*2.2,x=p.x-ux*(3+p.age*14)+px*side,y=p.y-uy*(3+p.age*14)+py*side,size=2.2+fade*2.4;
-     rect(x-size/2,y-size/2,size,size,p.age<.13?'#ffe45a':p.age<.29?'#ff8a24':'#d83b20');
-     if(i%2===0)rect(x+px*3-size/2,y+py*3-size/2,Math.max(1,size-1),Math.max(1,size-1),'#a92720');
+     rect(x-size/2,y-size/2,size,size,e.isTomahawk?(Date.now()%500<250?'#7dff4f':'#20b82e'):(p.age<.13?'#ffe45a':p.age<.29?'#ff8a24':'#d83b20'));
+     if(i%2===0)rect(x+px*3-size/2,y+py*3-size/2,Math.max(1,size-1),Math.max(1,size-1),e.isTomahawk?'#b5ff8a':'#a92720');
    });
-   const tailX=e.x-ux*5,tailY=e.y-uy*5;
-   rect(tailX-2,tailY-2,4,4,'#ff8a24');rect(tailX-1,tailY-1,2,2,'#ffe45a');
-   const tipX=e.x+ux*5,tipY=e.y+uy*5,baseX=e.x-ux*4,baseY=e.y-uy*4;
-   ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(tipX,tipY);
-   ctx.lineTo(baseX+px*2.7,baseY+py*2.7);ctx.lineTo(baseX-px*2.7,baseY-py*2.7);
-   ctx.closePath();ctx.fill();rect(e.x-1,e.y-1,2,2,'#ffffff');
+   const scale=e.isTomahawk?1.1:1,blink=!e.isTomahawk||Date.now()%500<250;
+   const tailX=e.x-ux*5*scale,tailY=e.y-uy*5*scale;
+   rect(tailX-2*scale,tailY-2*scale,4*scale,4*scale,e.isTomahawk?(blink?'#7dff4f':'#20b82e'):'#ff8a24');rect(tailX-1*scale,tailY-1*scale,2*scale,2*scale,e.isTomahawk?'#d4ffb8':'#ffe45a');
+   const tipX=e.x+ux*5*scale,tipY=e.y+uy*5*scale,baseX=e.x-ux*4*scale,baseY=e.y-uy*4*scale;
+   ctx.fillStyle=e.isTomahawk?(blink?'#7dff4f':'#20b82e'):'#fff';ctx.beginPath();ctx.moveTo(tipX,tipY);
+   ctx.lineTo(baseX+px*2.7*scale,baseY+py*2.7*scale);ctx.lineTo(baseX-px*2.7*scale,baseY-py*2.7*scale);
+   ctx.closePath();ctx.fill();rect(e.x-1.1*scale,e.y-1.1*scale,2.2*scale,2.2*scale,e.isTomahawk?'#eaffdc':'#ffffff');
  });
  // friendly interceptors
  shots.forEach(s=>{line(batteryX,438,s.x,s.y,'#dce7ff',2);rect(s.x-2,s.y-2,4,4,'#fff')});
@@ -260,7 +261,7 @@ function draw(){
  ctx.restore();
 }
 function reset(){
- score=0;wave=1;lost=0;ammo=50;ammoLimit=50;enemyLimit=75;enemiesLaunched=0;enemies=[];shots=[];bursts=[];citySmoke=[];spawn=.5;fireCooldown=0;cities.forEach(c=>{c.alive=true;c.hits=0});state='playing';
+ score=0;wave=1;lost=0;ammo=50;ammoLimit=50;enemyLimit=75;enemiesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);enemies=[];shots=[];bursts=[];citySmoke=[];spawn=.5;fireCooldown=0;cities.forEach(c=>{c.alive=true;c.hits=0});state='playing';
 }
 function point(ev){
  const r=canvas.getBoundingClientRect();return{x:(ev.clientX-r.left)*W/r.width,y:(ev.clientY-r.top)*H/r.height};
