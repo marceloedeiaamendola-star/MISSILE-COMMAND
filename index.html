@@ -55,7 +55,7 @@ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:f
 const W=960,H=540,ground=470,blue='#3868ff',pink='#f15b91',yellow='#ffd52b';
 let state='title',score=0,best=Number(localStorage.getItem('mc-v1-best')||0),wave=1,lost=0,fireHeld=false;
 let ammo=50,ammoLimit=50,enemyLimit=75,enemiesLaunched=0,tomahawkIndex=Math.floor(Math.random()*75);
-let domeUsed=false,domeActive=false,domeTime=0;
+let domeUses=0,domeLimit=1,domeActive=false,domeTime=0;
 let introTime=0;
 let citySmoke=[];
 let aim={x:480,y:245},enemies=[],shots=[],bursts=[],particles=[],last=0,spawn=0,fireCooldown=0,shake=0;
@@ -178,8 +178,8 @@ function addBurst(x,y,max=58,player=true){bursts.push({x,y,r:3,max,life:0.72,age
 function addCitySmoke(x,y=ground-12,major=false){const count=major?110:58;for(let i=0;i<count;i++)citySmoke.push({x:x+(Math.random()-.5)*(major?76:48),y:y-Math.random()*(major?34:20),vx:(Math.random()-.5)*(major?65:38),vy:-42-Math.random()*(major?125:78),life:(major?4.2:2.6)+Math.random()*(major?3:2),age:0,size:(major?7:4)+Math.random()*(major?16:10)})}
 function vibrateCity(){if(navigator.vibrate)navigator.vibrate([120,45,220])}
 function activateDome(){
- if(state!=='playing'||domeUsed)return;
- domeUsed=true;domeActive=true;domeTime=Math.min(7,5+(wave-1)*0.2);
+ if(state!=='playing'||domeUses>=domeLimit||domeActive)return;
+ domeUses++;domeActive=true;domeTime=Math.min(7,5+(wave-1)*0.2);
 }
 function fire(){
  if(state!=='playing'||fireCooldown>0||ammo<=0)return;
@@ -225,7 +225,7 @@ function update(dt){
  enemies=enemies.filter(e=>!e.dead);
  if(cities.every(c=>!c.alive)){state='over';if(score>best){best=score;localStorage.setItem('mc-v1-best',best)}}
  if(enemiesLaunched>=enemyLimit&&enemies.length===0){
-   wave++;ammoLimit=Math.ceil(ammoLimit*1.05);ammo=ammoLimit;enemyLimit=Math.min(Math.ceil(enemyLimit*1.07),Math.floor(ammoLimit*2.5));enemiesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);domeUsed=false;domeActive=false;domeTime=0;cities.forEach(c=>{c.alive=true;c.hits=0});citySmoke=[];spawn=1.2;introTime=2;state='waveIntro';sfx.wave();
+   wave++;ammoLimit=Math.ceil(ammoLimit*1.05);ammo=ammoLimit;enemyLimit=Math.min(Math.ceil(enemyLimit*1.07),Math.floor(ammoLimit*2.5));enemiesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);domeUses=0;domeLimit=1+Math.floor(wave/10);domeActive=false;domeTime=0;cities.forEach(c=>{c.alive=true;c.hits=0});citySmoke=[];spawn=1.2;introTime=2;state='waveIntro';sfx.wave();
  }
  
 }
@@ -271,7 +271,7 @@ function draw(){
  });
  drawAim();
  document.getElementById('donate').style.display=state==='title'?'block':'none';
- const domeButton=document.getElementById('dome');domeButton.disabled=state!=='playing'||domeUsed;domeButton.textContent=domeUsed?'USED':'DOME';
+ const domeButton=document.getElementById('dome');domeButton.disabled=state!=='playing'||domeUses>=domeLimit||domeActive;domeButton.textContent=domeUses>=domeLimit?'USED':'DOME';
  if(state==='title'||state==='over'||state==='paused'||state==='waveIntro'){
    ctx.fillStyle='#000b';ctx.fillRect(160,92,640,210);ctx.strokeStyle='#5275ff';ctx.lineWidth=2;ctx.strokeRect(160,92,640,210);
    if(state==='title'){
@@ -280,7 +280,7 @@ function draw(){
     text('ARRASTE PARA MIRAR · TOQUE PARA DISPARAR',480,232,11,'#dce6ff','center');
     text('DOME: UMA REDOMA DOURADA PROTEGE AS SEIS CIDADES',480,252,10,'#f4d06f','center');
     text('ELIMINA MÍSSEIS QUE A TOCAM OU ENTRAM NA ÁREA',480,270,10,'#f4d06f','center');
-    text('1 USO POR RODADA · ATIVO POR ALGUNS SEGUNDOS',480,286,10,'#f4d06f','center');
+    text('ATIVO POR ALGUNS SEGUNDOS · +1 DOME A CADA 10 RODADAS',480,286,9,'#f4d06f','center');
     text('TOQUE NA TELA PARA COMEÇAR',480,302,12,yellow,'center');
    }else if(state==='over'){
     text('GAME OVER',480,145,31,pink,'center');text('PONTUAÇÃO: '+score,480,190,18,'#fff','center');text('RECORDE: '+best,480,220,15,'#a9baff','center');text('TOQUE PARA JOGAR NOVAMENTE',480,262,13,yellow,'center');
@@ -289,7 +289,7 @@ function draw(){
  ctx.restore();
 }
 function reset(){
- score=0;wave=1;lost=0;ammo=50;ammoLimit=50;enemyLimit=75;enemiesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);domeUsed=false;domeActive=false;domeTime=0;enemies=[];shots=[];bursts=[];citySmoke=[];spawn=.5;fireCooldown=0;introTime=2;cities.forEach(c=>{c.alive=true;c.hits=0});state='waveIntro';
+ score=0;wave=1;lost=0;ammo=50;ammoLimit=50;enemyLimit=75;enemiesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);domeUses=0;domeLimit=1;domeActive=false;domeTime=0;enemies=[];shots=[];bursts=[];citySmoke=[];spawn=.5;fireCooldown=0;introTime=2;cities.forEach(c=>{c.alive=true;c.hits=0});state='waveIntro';
 }
 function point(ev){
  const r=canvas.getBoundingClientRect();return{x:(ev.clientX-r.left)*W/r.width,y:(ev.clientY-r.top)*H/r.height};
