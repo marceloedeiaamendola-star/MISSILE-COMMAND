@@ -128,6 +128,7 @@ const sfx={
  cityFirst(){noise(.9,.19,720);tone(88,.85,'sawtooth',.13,-48);tone(48,.9,'triangle',.13,-18)},
  citySecond(){noise(2.4,.52,520);tone(58,1.8,'sawtooth',.32,-48);tone(32,2.1,'triangle',.34,-18);setTimeout(()=>noise(1.6,.38,300),110);setTimeout(()=>tone(42,1.35,'triangle',.22,-22),220);setTimeout(()=>noise(.9,.2,180),420)}, 
  wave(){tone(440,.12,'square',.025,180);setTimeout(()=>tone(660,.18,'square',.025,120),130)},
+ empty(){tone(1250,.055,'square',.035,-520);setTimeout(()=>tone(680,.075,'square',.028,-260),65)},
 };
 
 const cities=[
@@ -220,7 +221,8 @@ function activateDome(){
  domeUses++;domeActive=true;domeTime=Math.min(7,5+(wave-1)*0.2);
 }
 function fire(){
- if(state!=='playing'||fireCooldown>0||ammo<=0)return;
+ if(state!=='playing'||fireCooldown>0)return;
+ if(ammo<=0){sfx.empty();fireCooldown=.18;return}
  const x=clamp(aim.x,8,W-8),y=clamp(aim.y,70,ground-20);
  shots.push({x:batteryX,y:438,tx:x,ty:y,speed:playerSpeed(),age:0});ammo--;sfx.launch();
  fireCooldown=.18;
