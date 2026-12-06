@@ -192,7 +192,7 @@ function spawnEnemy(){
  const x=30+Math.random()*(W-60),y=58+Math.random()*28;
  const tx=20+Math.random()*(W-40),ty=ground-5;
  const dx=tx-x,dy=ty-y,len=Math.hypot(dx,dy),normalMaxSpeed=43+(wave-1)*2,isTomahawk=enemiesLaunched===tomahawkIndex,speed=isTomahawk?normalMaxSpeed*1.3:30+(wave-1)*2+Math.random()*13;
- enemies.push({x,y,px:x,py:y,vx:dx/len*speed,vy:dy/len*speed,trail:[],isTomahawk,splitPending:Math.random()<0.10,splitAt:y+(ground-5-y)*(0.35+Math.random()*0.30)});enemiesLaunched++;sfx.enemy();
+ enemies.push({x,y,px:x,py:y,vx:dx/len*speed,vy:dy/len*speed,trail:[],isTomahawk,targetX:tx,splitPending:Math.random()<0.10,splitAt:y+(ground-5-y)*(0.35+Math.random()*0.30)});enemiesLaunched++;sfx.enemy();
 }
 function update(dt){
  if(state!=='playing')return;
@@ -209,9 +209,10 @@ function update(dt){
    e.px=e.x;e.py=e.y;e.x+=e.vx*dt;e.y+=e.vy*dt;
    if(e.splitPending&&e.y>=e.splitAt){
     e.splitPending=false;
-    const childSpeed=Math.hypot(e.vx,e.vy)||1,childTx=20+Math.random()*(W-40),childTy=ground-5;
+    const childSpeed=Math.hypot(e.vx,e.vy)||1,childTx=e.targetX<W/2?W*(0.68+Math.random()*0.25):W*(0.07+Math.random()*0.25),childTy=ground-5;
     const childDx=childTx-e.x,childDy=childTy-e.y,childLen=Math.hypot(childDx,childDy)||1;
-    enemies.push({x:e.x,y:e.y,px:e.x,py:e.y,vx:childDx/childLen*childSpeed,vy:childDy/childLen*childSpeed,trail:[],isTomahawk:false,splitPending:false});
+    addBurst(e.x,e.y,24,false);
+    enemies.push({x:e.x,y:e.y,px:e.x,py:e.y,vx:childDx/childLen*childSpeed,vy:childDy/childLen*childSpeed,trail:[],isTomahawk:false,targetX:childTx,splitPending:false});
    }
    if(domeActive&&!e.dead&&e.x>=20&&e.x<=940){const u=(e.x-480)/460,arcY=ground-320*(1-u*u);if(e.y>=arcY&&e.y<ground){e.dead=true;addBurst(e.x,e.y,18,false)}}
    e.trail.push({x:e.x,y:e.y,age:0});e.trail.forEach(p=>p.age+=dt);e.trail=e.trail.filter(p=>p.age<.58);
