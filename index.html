@@ -102,12 +102,12 @@ fetch('./city-art-atlas-v2.b64?rev=2',{cache:'no-store'})
  .then(data=>{cityAtlas.src='data:image/png;base64,'+data.trim()})
  .catch(err=>console.error(err));
 const citySpriteFrames=[
- {sx:35,sy:0,sw:212,sh:170},
- {sx:260,sy:0,sw:188,sh:170},
- {sx:450,sy:0,sw:210,sh:170},
- {sx:885,sy:0,sw:232,sh:170},
- {sx:1125,sy:0,sw:203,sh:170},
- {sx:1335,sy:0,sw:255,sh:170}
+ {sx:0,sy:0,sw:200,sh:166},
+ {sx:208,sy:0,sw:185,sh:166},
+ {sx:401,sy:0,sw:200,sh:166},
+ {sx:609,sy:0,sw:210,sh:166},
+ {sx:827,sy:0,sw:195,sh:166},
+ {sx:1030,sy:0,sw:230,sh:166}
 ];
 const cityScaleX=W/1849,cityScaleY=H/851;
 const batteryX=465;
