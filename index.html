@@ -56,6 +56,7 @@ const W=960,H=540,ground=470,blue='#3868ff',pink='#f15b91',yellow='#ffd52b';
 let state='title',score=0,best=Number(localStorage.getItem('mc-v1-best')||0),wave=1,lost=0,fireHeld=false;
 let ammo=50,ammoLimit=50,enemyLimit=75,enemiesLaunched=0,tomahawkIndex=Math.floor(Math.random()*75);
 let domeUsed=false,domeActive=false,domeTime=0;
+let introTime=0;
 let citySmoke=[];
 let aim={x:480,y:245},enemies=[],shots=[],bursts=[],particles=[],last=0,spawn=0,fireCooldown=0,shake=0;
 let audioCtx=null;
@@ -195,6 +196,7 @@ function spawnEnemy(){
  enemies.push({x,y,px:x,py:y,vx:dx/len*speed,vy:dy/len*speed,trail:[],isTomahawk,targetX:tx,splitPending:Math.random()<0.05,splitAt:y+(ground-5-y)*(0.35+Math.random()*0.30)});enemiesLaunched++;sfx.enemy();
 }
 function update(dt){
+ if(state==='waveIntro'){introTime-=dt;if(introTime<=0){introTime=0;state='playing';spawn=.25}return}
  if(state!=='playing')return;
  fireCooldown=Math.max(0,fireCooldown-dt);if(fireHeld&&fireCooldown<=0)fire();
  if(domeActive){domeTime-=dt;if(domeTime<=0){domeActive=false;domeTime=0}}
@@ -223,7 +225,7 @@ function update(dt){
  enemies=enemies.filter(e=>!e.dead);
  if(cities.every(c=>!c.alive)){state='over';if(score>best){best=score;localStorage.setItem('mc-v1-best',best)}}
  if(enemiesLaunched>=enemyLimit&&enemies.length===0){
-   wave++;ammoLimit=Math.ceil(ammoLimit*1.05);ammo=ammoLimit;enemyLimit=Math.ceil(enemyLimit*1.10);enemiesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);domeUsed=false;domeActive=false;domeTime=0;cities.forEach(c=>{c.alive=true;c.hits=0});citySmoke=[];spawn=1.2;sfx.wave();
+   wave++;ammoLimit=Math.ceil(ammoLimit*1.05);ammo=ammoLimit;enemyLimit=Math.ceil(enemyLimit*1.10);enemiesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);domeUsed=false;domeActive=false;domeTime=0;cities.forEach(c=>{c.alive=true;c.hits=0});citySmoke=[];spawn=1.2;introTime=2;state='waveIntro';sfx.wave();
  }
  
 }
@@ -270,7 +272,7 @@ function draw(){
  drawAim();
  document.getElementById('donate').style.display=state==='title'?'block':'none';
  const domeButton=document.getElementById('dome');domeButton.disabled=state!=='playing'||domeUsed;domeButton.textContent=domeUsed?'USED':'DOME';
- if(state==='title'||state==='over'||state==='paused'){
+ if(state==='title'||state==='over'||state==='paused'||state==='waveIntro'){
    ctx.fillStyle='#000b';ctx.fillRect(160,92,640,210);ctx.strokeStyle='#5275ff';ctx.lineWidth=2;ctx.strokeRect(160,92,640,210);
    if(state==='title'){
     text('MISSILE COMMAND',480,143,29,'#f15b91','center');text('ARCADE V1',480,171,15,'#8ba5ff','center');
@@ -282,12 +284,12 @@ function draw(){
     text('TOQUE NA TELA PARA COMEÇAR',480,302,12,yellow,'center');
    }else if(state==='over'){
     text('GAME OVER',480,145,31,pink,'center');text('PONTUAÇÃO: '+score,480,190,18,'#fff','center');text('RECORDE: '+best,480,220,15,'#a9baff','center');text('TOQUE PARA JOGAR NOVAMENTE',480,262,13,yellow,'center');
-   }else{text('PAUSADO',480,180,26,'#fff','center');text('TOQUE PARA CONTINUAR',480,225,14,yellow,'center')}
+   }else if(state==='waveIntro'){text('WAVE '+wave,480,205,48,'#f15b91','center');text('PREPARE-SE',480,250,14,'#fff','center');}else{text('PAUSADO',480,180,26,'#fff','center');text('TOQUE PARA CONTINUAR',480,225,14,yellow,'center')}
  }
  ctx.restore();
 }
 function reset(){
- score=0;wave=1;lost=0;ammo=50;ammoLimit=50;enemyLimit=75;enemiesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);domeUsed=false;domeActive=false;domeTime=0;enemies=[];shots=[];bursts=[];citySmoke=[];spawn=.5;fireCooldown=0;cities.forEach(c=>{c.alive=true;c.hits=0});state='playing';
+ score=0;wave=1;lost=0;ammo=50;ammoLimit=50;enemyLimit=75;enemiesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);domeUsed=false;domeActive=false;domeTime=0;enemies=[];shots=[];bursts=[];citySmoke=[];spawn=.5;fireCooldown=0;introTime=2;cities.forEach(c=>{c.alive=true;c.hits=0});state='waveIntro';
 }
 function point(ev){
  const r=canvas.getBoundingClientRect();return{x:(ev.clientX-r.left)*W/r.width,y:(ev.clientY-r.top)*H/r.height};
