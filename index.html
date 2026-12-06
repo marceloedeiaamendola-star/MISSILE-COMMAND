@@ -178,7 +178,7 @@ function addCitySmoke(x,y=ground-12,major=false){const count=major?110:58;for(le
 function vibrateCity(){if(navigator.vibrate)navigator.vibrate([120,45,220])}
 function activateDome(){
  if(state!=='playing'||domeUsed)return;
- domeUsed=true;domeActive=true;domeTime=5;
+ domeUsed=true;domeActive=true;domeTime=Math.min(7,5+(wave-1)*0.2);
 }
 function fire(){
  if(state!=='playing'||fireCooldown>0||ammo<=0)return;
@@ -278,7 +278,7 @@ function draw(){
     text('ARRASTE PARA MIRAR · TOQUE PARA DISPARAR',480,232,11,'#dce6ff','center');
     text('DOME: UMA REDOMA DOURADA PROTEGE AS SEIS CIDADES',480,252,10,'#f4d06f','center');
     text('ELIMINA MÍSSEIS QUE A TOCAM OU ENTRAM NA ÁREA',480,270,10,'#f4d06f','center');
-    text('1 USO POR RODADA · DURA 5 SEGUNDOS',480,286,10,'#f4d06f','center');
+    text('1 USO POR RODADA · ATIVO POR ALGUNS SEGUNDOS',480,286,10,'#f4d06f','center');
     text('TOQUE NA TELA PARA COMEÇAR',480,302,12,yellow,'center');
    }else if(state==='over'){
     text('GAME OVER',480,145,31,pink,'center');text('PONTUAÇÃO: '+score,480,190,18,'#fff','center');text('RECORDE: '+best,480,220,15,'#a9baff','center');text('TOQUE PARA JOGAR NOVAMENTE',480,262,13,yellow,'center');
