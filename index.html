@@ -29,7 +29,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-acti
 #rotate{display:none;position:fixed;inset:0;background:#050509;color:#fff;z-index:10;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:18px;line-height:1.6}
 @media(orientation:portrait) and (max-width:700px){#rotate{display:flex}}
 @media (max-height:420px){#dome{width:52px;height:52px;right:2%;bottom:1%}#hint{bottom:2%}}
-#donate{display:none;position:absolute;left:50%;top:52.2%;bottom:auto;transform:translate(-50%,-50%);border:2px solid #6d91ff;background:#10245e;color:#dce6ff;padding:5px 13px;font:bold clamp(9px,1.25vw,12px) monospace;letter-spacing:1px;border-radius:4px;box-shadow:0 0 12px #3868ff55;touch-action:manipulation}
+#donate{display:none;position:absolute;left:50%;top:auto;bottom:4%;transform:translateX(-50%);border:2px solid #6d91ff;background:#10245e;color:#dce6ff;padding:6px 16px;font:bold clamp(10px,1.4vw,13px) monospace;letter-spacing:1px;border-radius:4px;box-shadow:0 0 12px #3868ff55;touch-action:manipulation}
 #donation{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#000f;color:#fff;text-align:center;padding:14px}
 #donation.hidden{display:none}
 #donation h2{color:var(--pink);font-size:clamp(18px,3vw,28px);margin:0}
@@ -222,7 +222,7 @@ function update(dt){
  enemies=enemies.filter(e=>!e.dead);
  if(cities.every(c=>!c.alive)){state='over';if(score>best){best=score;localStorage.setItem('mc-v1-best',best)}}
  if(enemiesLaunched>=enemyLimit&&enemies.length===0){
-   wave++;ammoLimit=Math.ceil(ammoLimit*1.05);ammo=ammoLimit;enemyLimit=Math.ceil(enemyLimit*1.10);enemiesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);domeUsed=false;domeActive=false;domeTime=0;spawn=1.2;sfx.wave();
+   wave++;ammoLimit=Math.ceil(ammoLimit*1.05);ammo=ammoLimit;enemyLimit=Math.ceil(enemyLimit*1.10);enemiesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);domeUsed=false;domeActive=false;domeTime=0;cities.forEach(c=>{c.alive=true;c.hits=0});citySmoke=[];spawn=1.2;sfx.wave();
  }
  
 }
@@ -238,13 +238,21 @@ function draw(){
      rect(x-size/2,y-size/2,size,size,e.isTomahawk?(Date.now()%500<250?'#7dff4f':'#20b82e'):(p.age<.13?'#ffe45a':p.age<.29?'#ff8a24':'#d83b20'));
      if(i%2===0)rect(x+px*3-size/2,y+py*3-size/2,Math.max(1,size-1),Math.max(1,size-1),e.isTomahawk?'#b5ff8a':'#a92720');
    });
-   const scale=e.isTomahawk?1.1:1,blink=!e.isTomahawk||Date.now()%500<250;
-   const tailX=e.x-ux*5*scale,tailY=e.y-uy*5*scale;
-   rect(tailX-2*scale,tailY-2*scale,4*scale,4*scale,e.isTomahawk?(blink?'#7dff4f':'#20b82e'):'#ff8a24');rect(tailX-1*scale,tailY-1*scale,2*scale,2*scale,e.isTomahawk?'#d4ffb8':'#ffe45a');
-   const tipX=e.x+ux*5*scale,tipY=e.y+uy*5*scale,baseX=e.x-ux*4*scale,baseY=e.y-uy*4*scale;
-   ctx.fillStyle=e.isTomahawk?(blink?'#7dff4f':'#20b82e'):'#fff';ctx.beginPath();ctx.moveTo(tipX,tipY);
-   ctx.lineTo(baseX+px*2.7*scale,baseY+py*2.7*scale);ctx.lineTo(baseX-px*2.7*scale,baseY-py*2.7*scale);
-   ctx.closePath();ctx.fill();rect(e.x-1.1*scale,e.y-1.1*scale,2.2*scale,2.2*scale,e.isTomahawk?'#eaffdc':'#ffffff');
+   const scale=e.isTomahawk?1.1:1,blink=!e.isTomahawk||Date.now()%420<210;
+   const bodyColor=e.isTomahawk?(blink?'#7dff4f':'#20b82e'):'#cbd3df';
+   const tipX=e.x+ux*7.2*scale,tipY=e.y+uy*7.2*scale,tailX=e.x-ux*6.2*scale,tailY=e.y-uy*6.2*scale;
+   // Foguete mais definido: chama, estabilizadores, corpo metálico e ogiva
+   ctx.save();ctx.lineCap='round';
+   ctx.strokeStyle=e.isTomahawk?(blink?'#9cff61':'#36d844'):'#ff6b22';ctx.lineWidth=3.2*scale;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=5*scale;
+   ctx.beginPath();ctx.moveTo(tailX-ux*2,tailY-uy*2);ctx.lineTo(tailX-ux*7*scale,tailY-uy*7*scale);ctx.stroke();ctx.shadowBlur=0;
+   ctx.fillStyle=e.isTomahawk?'#c9ff9c':'#ffdc68';ctx.beginPath();ctx.moveTo(tailX-ux*1,tailY-uy*1);ctx.lineTo(tailX-ux*5*scale+px*1.5*scale,tailY-uy*5*scale+py*1.5*scale);ctx.lineTo(tailX-ux*5*scale-px*1.5*scale,tailY-uy*5*scale-py*1.5*scale);ctx.closePath();ctx.fill();
+   ctx.fillStyle=e.isTomahawk?(blink?'#58e83b':'#159c2a'):'#77879b';ctx.beginPath();
+   ctx.moveTo(e.x+px*2.15*scale,e.y+py*2.15*scale);ctx.lineTo(tailX+px*2.15*scale,tailY+py*2.15*scale);ctx.lineTo(tailX-ux*3*scale+px*4.3*scale,tailY-uy*3*scale+py*4.3*scale);ctx.lineTo(e.x-ux*1.5*scale+px*1.6*scale,e.y-uy*1.5*scale+py*1.6*scale);ctx.closePath();ctx.fill();
+   ctx.beginPath();ctx.moveTo(e.x-px*2.15*scale,e.y-py*2.15*scale);ctx.lineTo(tailX-px*2.15*scale,tailY-py*2.15*scale);ctx.lineTo(tailX-ux*3*scale-px*4.3*scale,tailY-uy*3*scale-py*4.3*scale);ctx.lineTo(e.x-ux*1.5*scale-px*1.6*scale,e.y-uy*1.5*scale-py*1.6*scale);ctx.closePath();ctx.fill();
+   ctx.fillStyle=bodyColor;ctx.beginPath();ctx.moveTo(tipX,tipY);ctx.lineTo(e.x+ux*2.7*scale+px*1.55*scale,e.y+uy*2.7*scale+py*1.55*scale);ctx.lineTo(tailX+px*1.55*scale,tailY+py*1.55*scale);ctx.lineTo(tailX- px*1.55*scale,tailY-py*1.55*scale);ctx.lineTo(e.x+ux*2.7*scale-px*1.55*scale,e.y+uy*2.7*scale-py*1.55*scale);ctx.closePath();ctx.fill();
+   ctx.strokeStyle=e.isTomahawk?'#eaffdc':'#f8fbff';ctx.lineWidth=.7*scale;ctx.stroke();
+   ctx.strokeStyle=e.isTomahawk?'#176d21':'#536477';ctx.lineWidth=.8*scale;ctx.beginPath();ctx.moveTo(e.x+ux*1.8*scale+px*1.3*scale,e.y+uy*1.8*scale+py*1.3*scale);ctx.lineTo(e.x+ux*1.8*scale-px*1.3*scale,e.y+uy*1.8*scale-py*1.3*scale);ctx.stroke();
+   ctx.restore();
  });
  // Domo de Aço: uma única redoma global protegendo todas as cidades
  if(domeActive){ctx.save();ctx.strokeStyle='#f4d06f';ctx.lineWidth=1.8;ctx.shadowColor='#f4d06f';ctx.shadowBlur=9;ctx.beginPath();ctx.moveTo(20,ground);ctx.quadraticCurveTo(480,-170,940,ground);ctx.stroke();ctx.restore()}
@@ -267,9 +275,10 @@ function draw(){
     text('MISSILE COMMAND',480,143,29,'#f15b91','center');text('ARCADE V1',480,171,15,'#8ba5ff','center');
     text('PROTEJA AS SEIS CIDADES',480,207,15,'#fff','center');
     text('ARRASTE PARA MIRAR · TOQUE PARA DISPARAR',480,232,11,'#dce6ff','center');
-    text('DOME: TOQUE PARA PROTEGER A CIDADE MAIS PRÓXIMA',480,252,10,'#f4d06f','center');
-    text('ELIMINA MÍSSEIS SOB A REDOMA POR 5 SEGUNDOS',480,270,10,'#f4d06f','center');
-    text('TOQUE NA TELA PARA COMEÇAR',480,290,12,yellow,'center');
+    text('DOME: UMA REDOMA DOURADA PROTEGE AS SEIS CIDADES',480,252,10,'#f4d06f','center');
+    text('ELIMINA MÍSSEIS QUE A TOCAM OU ENTRAM NA ÁREA',480,270,10,'#f4d06f','center');
+    text('1 USO POR RODADA · DURA 5 SEGUNDOS',480,286,10,'#f4d06f','center');
+    text('TOQUE NA TELA PARA COMEÇAR',480,302,12,yellow,'center');
    }else if(state==='over'){
     text('GAME OVER',480,145,31,pink,'center');text('PONTUAÇÃO: '+score,480,190,18,'#fff','center');text('RECORDE: '+best,480,220,15,'#a9baff','center');text('TOQUE PARA JOGAR NOVAMENTE',480,262,13,yellow,'center');
    }else{text('PAUSADO',480,180,26,'#fff','center');text('TOQUE PARA CONTINUAR',480,225,14,yellow,'center')}
