@@ -258,7 +258,7 @@ function update(dt){
     }
    }
    if(domeActive&&!e.dead&&e.x>=20&&e.x<=940){const u=(e.x-480)/460,arcY=ground-320*(1-u*u);if(e.y>=arcY&&e.y<ground){e.dead=true;addBurst(e.x,e.y,18,false)}}
-   e.trail.push({x:e.x,y:e.y,age:0});e.trail.forEach(p=>p.age+=dt);e.trail=e.trail.filter(p=>p.age<.58);
+   e.trail.push({x:e.x,y:e.y,age:0});e.trail.forEach(p=>p.age+=dt);e.trail=e.trail.filter(p=>p.age<.22);
    if(e.y>=ground-5){e.dead=true;const city=cities.filter(c=>c.alive).sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];if(city&&Math.abs(city.x-e.x)<city.hitRadius){city.hits++;lost++;const major=city.hits>=2;if(major){sfx.citySecond();addCitySmoke(city.x,e.y,true);city.alive=false}else{sfx.cityFirst();addCitySmoke(city.x,e.y,false)}vibrateCity();}addBurst(e.x,ground-5,30,false);shake=8}
  });
  // Explosions destroy incoming missiles
@@ -266,7 +266,7 @@ function update(dt){
  enemies=enemies.filter(e=>!e.dead);
  if(cities.every(c=>!c.alive)&&state!=='over'){finishGame()}
  if(enemiesLaunched>=enemyLimit&&enemies.length===0){
-   wave++;ammoLimit=Math.ceil(ammoLimit*1.05);ammo=ammoLimit;enemyLimit=Math.min(Math.ceil(enemyLimit*1.07),Math.floor(ammoLimit*2.5));enemiesLaunched=0;originalMissilesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);domeUses=0;domeLimit=1+Math.floor(wave/10);domeActive=false;domeTime=0;cities.forEach(c=>{c.alive=true;c.hits=0});citySmoke=[];spawn=1.2;introTime=2;state='waveIntro';sfx.wave();
+   wave++;ammoLimit=Math.ceil(ammoLimit*1.05);ammo=ammoLimit;enemyLimit=Math.min(Math.ceil(enemyLimit*1.05),Math.floor(ammoLimit*2.5));enemiesLaunched=0;originalMissilesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);domeUses=0;domeLimit=1+Math.floor(wave/10);domeActive=false;domeTime=0;cities.forEach(c=>{c.alive=true;c.hits=0});citySmoke=[];spawn=1.2;introTime=2;state='waveIntro';sfx.wave();
  }
  
 }
@@ -277,7 +277,7 @@ function draw(){
  enemies.forEach(e=>{
    const speed=Math.hypot(e.vx,e.vy)||1,ux=e.vx/speed,uy=e.vy/speed,px=-uy,py=ux;
    e.trail.forEach((p,i)=>{
-     const fade=1-p.age/.58;if(fade<=0)return;
+     const fade=1-p.age/.22;if(fade<=0)return;
      const side=((i%3)-1)*2.2,x=p.x-ux*(3+p.age*14)+px*side,y=p.y-uy*(3+p.age*14)+py*side,size=2.2+fade*2.4;
      rect(x-size/2,y-size/2,size,size,e.isTomahawk?(Date.now()%500<250?'#7dff4f':'#20b82e'):(p.age<.13?'#ffe45a':p.age<.29?'#ff8a24':'#d83b20'));
      if(i%2===0)rect(x+px*3-size/2,y+py*3-size/2,Math.max(1,size-1),Math.max(1,size-1),e.isTomahawk?'#b5ff8a':'#a92720');
