@@ -89,27 +89,27 @@ const sfx={
 };
 
 const cities=[
- {x:117,art:0,width:96,name:'NEW YORK',hits:0,alive:true,kind:'ny',hitRadius:62},
- {x:232,art:1,width:61,name:'MOSCOW',hits:0,alive:true,kind:'moscow',hitRadius:45},
- {x:336,art:2,width:85,name:'DUBAI',hits:0,alive:true,kind:'dubai',hitRadius:52},
- {x:586,art:3,width:102,name:'PARIS',hits:0,alive:true,kind:'paris',hitRadius:66},
- {x:711,art:4,width:81,name:'ROME',hits:0,alive:true,kind:'rome',hitRadius:55},
- {x:831,art:5,width:117,name:'LONDON',hits:0,alive:true,kind:'london',hitRadius:73}
+ {x:125,art:0,width:110,name:'NEW YORK',hits:0,alive:true,kind:'ny',hitRadius:65},
+ {x:236,art:1,width:98,name:'MOSCOW',hits:0,alive:true,kind:'moscow',hitRadius:57},
+ {x:340,art:2,width:109,name:'DUBAI',hits:0,alive:true,kind:'dubai',hitRadius:62},
+ {x:572,art:3,width:120,name:'PARIS',hits:0,alive:true,kind:'paris',hitRadius:69},
+ {x:689,art:4,width:105,name:'ROME',hits:0,alive:true,kind:'rome',hitRadius:61},
+ {x:812,art:5,width:132,name:'LONDON',hits:0,alive:true,kind:'london',hitRadius:77}
 ];
 const cityAtlas=new Image();
-fetch('./city-art-atlas-v1.b64?rev=1',{cache:'no-store'})
+fetch('./city-art-atlas-v2.b64?rev=2',{cache:'no-store'})
  .then(r=>{if(!r.ok)throw new Error('Falha ao carregar arte das cidades');return r.text()})
  .then(data=>{cityAtlas.src='data:image/png;base64,'+data.trim()})
  .catch(err=>console.error(err));
 const citySpriteFrames=[
- {sx:5,sy:0,sw:185,sh:111},
- {sx:195,sy:0,sw:117,sh:87},
- {sx:317,sy:0,sw:163,sh:136},
- {sx:485,sy:0,sw:196,sh:117},
- {sx:686,sy:0,sw:156,sh:65},
- {sx:847,sy:0,sw:225,sh:111}
+ {sx:35,sy:0,sw:212,sh:170},
+ {sx:260,sy:0,sw:188,sh:170},
+ {sx:450,sy:0,sw:210,sh:170},
+ {sx:885,sy:0,sw:232,sh:170},
+ {sx:1125,sy:0,sw:203,sh:170},
+ {sx:1335,sy:0,sw:255,sh:170}
 ];
-const cityScaleX=W/1848,cityScaleY=H/851;
+const cityScaleX=W/1849,cityScaleY=H/851;
 const batteryX=465;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function line(x1,y1,x2,y2,c=blue,w=3){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='square';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
@@ -121,15 +121,13 @@ function skyline(){
   const fr=citySpriteFrames[c.art],dw=fr.sw*cityScaleX,dx=c.x-dw/2;
   const area=half?dw*.5:dw;
   const pieces=half?
-   [[.02,.82,.26,.18],[.24,.69,.22,.31],[.47,.88,.18,.12],[.12,.58,.15,.12]]:
-   [[.01,.84,.16,.16],[.14,.70,.16,.30],[.29,.82,.18,.18],[.46,.66,.18,.34],[.64,.80,.16,.20],[.79,.88,.19,.12],[.34,.55,.12,.12],[.70,.58,.13,.18]];
+   [[.03,.76,.28,.24],[.30,.58,.20,.42],[.54,.78,.20,.22]]:
+   [[.02,.75,.18,.25],[.18,.56,.16,.44],[.34,.80,.18,.20],[.53,.61,.19,.39],[.75,.79,.21,.21]];
   pieces.forEach(p=>{
-   const px=dx+p[0]*area,py=470-p[1]*34;
-   rect(px,py,Math.max(3,p[2]*area),Math.max(3,p[3]*34),blue);
+   const px=dx+p[0]*area,py=ground-p[1]*18;
+   rect(px,py,Math.max(2,p[2]*area),Math.max(3,p[3]*18),blue);
   });
-  line(dx,469,dx+area,469,blue,2);
-  if(!half){line(dx+dw*.22,448,dx+dw*.35,460,blue,2);line(dx+dw*.65,442,dx+dw*.78,455,blue,2)}
-  rect(dx+area*.48,460,3,3,'#91aaff');
+  line(dx,ground-1,dx+area,ground-1,blue,2);
  }
  cities.forEach(c=>{
   const fr=citySpriteFrames[c.art],dw=fr.sw*cityScaleX,dh=fr.sh*cityScaleY;
@@ -141,15 +139,6 @@ function skyline(){
    ctx.drawImage(cityAtlas,fr.sx,fr.sy,fr.sw,fr.sh,dx,dy,dw,dh);
    ctx.restore();drawDebris(c,true);
   }else ctx.drawImage(cityAtlas,fr.sx,fr.sy,fr.sw,fr.sh,dx,dy,dw,dh);
-  // Pequenos recortes escuros reforçam janelas e a leitura de pixel-art.
-  ctx.fillStyle='#02050e';
-  const rows=Math.max(2,Math.floor(dh/13)),cols=Math.max(3,Math.floor(dw/12));
-  for(let row=0;row<rows;row++){
-   for(let col=0;col<cols;col++){
-    const wx=dx+5+col*((dw-10)/cols),wy=ground-dh*.48+row*7;
-    if(wy<ground-4 && wx<dx+dw-3)ctx.fillRect(Math.round(wx),Math.round(wy),2,3);
-   }
-  }
  });
 }
 function base(){
@@ -173,7 +162,7 @@ function drawBackground(){
  skyline();
  
  base();
- line(0,470,W,470,blue,4);
+ line(56,470,882,470,blue,8);
 }
 function drawAim(){
  ctx.strokeStyle='#a9c5ff';ctx.lineWidth=1.5;ctx.setLineDash([4,5]);ctx.beginPath();ctx.arc(aim.x,aim.y,10,0,Math.PI*2);ctx.moveTo(aim.x-18,aim.y);ctx.lineTo(aim.x+18,aim.y);ctx.moveTo(aim.x,aim.y-18);ctx.lineTo(aim.x,aim.y+18);ctx.stroke();ctx.setLineDash([]);
