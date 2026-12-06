@@ -112,6 +112,23 @@ function tone(freq,duration,type='square',volume=.035,slide=0){
  g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
  o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+duration+.01);
 }
+function startTomahawkSound(e){
+ audioReady();if(!audioCtx||e.soundOsc)return;
+ const t=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),lfo=audioCtx.createOscillator(),depth=audioCtx.createGain();
+ osc.type='sawtooth';osc.frequency.setValueAtTime(245,t);
+ // Oscilação quadrada alterna entre dois tons, lembrando o ruído eletrônico do Atari.
+ lfo.type='square';lfo.frequency.setValueAtTime(4.2,t);depth.gain.setValueAtTime(78,t);
+ lfo.connect(depth);depth.connect(osc.frequency);
+ gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(.018,t+.12);
+ osc.connect(gain);gain.connect(audioCtx.destination);osc.start(t);lfo.start(t);
+ e.soundOsc=osc;e.soundLfo=lfo;e.soundGain=gain;
+}
+function stopTomahawkSound(e){
+ if(!e||!e.soundOsc)return;
+ const t=audioCtx?audioCtx.currentTime:0;
+ try{e.soundGain.gain.cancelScheduledValues(t);e.soundGain.gain.setTargetAtTime(.0001,t,.025);e.soundOsc.stop(t+.12);e.soundLfo.stop(t+.12)}catch(_){}
+ e.soundOsc=null;e.soundLfo=null;e.soundGain=null;
+}
 function noise(duration=.16,volume=.035,cutoff=1400){
  audioReady();if(!audioCtx)return;
  const n=Math.max(1,Math.floor(audioCtx.sampleRate*duration)),buf=audioCtx.createBuffer(1,n,audioCtx.sampleRate),d=buf.getChannelData(0);
@@ -233,7 +250,7 @@ function spawnEnemy(){
  const x=30+Math.random()*(W-60),y=58+Math.random()*28;
  const tx=20+Math.random()*(W-40),ty=ground-5;
  const dx=tx-x,dy=ty-y,len=Math.hypot(dx,dy),normalMaxSpeed=43+(wave-1)*2,isTomahawk=originalMissilesLaunched===tomahawkIndex,speed=isTomahawk?normalMaxSpeed*1.3:30+(wave-1)*2+Math.random()*13;
- enemies.push({x,y,px:x,py:y,vx:dx/len*speed,vy:dy/len*speed,trail:[],isTomahawk,zigzagPhase:Math.random()*Math.PI*2,zigzagAmplitude:isTomahawk?30:0,zigzagFrequency:isTomahawk?5.2:0,targetX:tx,splitPending:Math.random()<0.05,splitAt:y+(ground-5-y)*(0.35+Math.random()*0.30)});enemiesLaunched++;originalMissilesLaunched++;sfx.enemy();
+ const enemy={x,y,px:x,py:y,vx:dx/len*speed,vy:dy/len*speed,trail:[],isTomahawk,zigzagPhase:Math.random()*Math.PI*2,zigzagAmplitude:isTomahawk?30:0,zigzagFrequency:isTomahawk?5.2:0,targetX:tx,splitPending:Math.random()<0.05,splitAt:y+(ground-5-y)*(0.35+Math.random()*0.30)};enemies.push(enemy);if(isTomahawk)startTomahawkSound(enemy);enemiesLaunched++;originalMissilesLaunched++;sfx.enemy();
 }
 function update(dt){
  if(state==='waveIntro'){introTime-=dt;if(introTime<=0){introTime=0;state='playing';spawn=.25}return}
@@ -266,7 +283,7 @@ function update(dt){
  });
  // Explosions destroy incoming missiles
  enemies.forEach(e=>{if(e.dead)return;for(const b of bursts){if(!b.player)continue;const d=Math.hypot(e.x-b.x,e.y-b.y);if(d<b.r+7){e.dead=true;score+=100;while(score>=(scoreBonusDomes+1)*5000){scoreBonusDomes++;domeLimit++}break}}});
- enemies=enemies.filter(e=>!e.dead);
+ enemies.filter(e=>e.dead).forEach(stopTomahawkSound);enemies=enemies.filter(e=>!e.dead);
  if(cities.every(c=>!c.alive)&&state!=='over'){finishGame()}
  if(enemiesLaunched>=enemyLimit&&enemies.length===0){
    wave++;ammoLimit=Math.ceil(ammoLimit*1.05);ammo=ammoLimit;enemyLimit=Math.min(Math.ceil(enemyLimit*1.05),Math.floor(ammoLimit*2.5));enemiesLaunched=0;originalMissilesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);domeUses=0;domeLimit=1+Math.floor(wave/10)+scoreBonusDomes;domeActive=false;domeTime=0;citySmoke=[];spawn=1.2;introTime=2;state='waveIntro';sfx.wave();
@@ -334,6 +351,7 @@ function draw(){
  ctx.restore();
 }
 function reset(){
+ enemies.forEach(stopTomahawkSound);
  score=0;wave=1;lost=0;ammo=50;ammoLimit=50;enemyLimit=75;enemiesLaunched=0;originalMissilesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);domeUses=0;domeLimit=1;scoreBonusDomes=0;domeActive=false;domeTime=0;enemies=[];shots=[];bursts=[];citySmoke=[];spawn=.5;fireCooldown=0;introTime=2;cities.forEach(c=>{c.alive=true;c.hits=0});state='waveIntro';
 }
 function point(ev){
