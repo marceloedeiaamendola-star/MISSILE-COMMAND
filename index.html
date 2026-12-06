@@ -97,10 +97,7 @@ const cities=[
  {x:812,art:5,width:132,name:'LONDON',hits:0,alive:true,kind:'london',hitRadius:77}
 ];
 const cityAtlas=new Image();
-fetch('./city-art-atlas-v2.b64?rev=2',{cache:'no-store'})
- .then(r=>{if(!r.ok)throw new Error('Falha ao carregar arte das cidades');return r.text()})
- .then(data=>{cityAtlas.src='data:image/png;base64,'+data.trim()})
- .catch(err=>console.error(err));
+cityAtlas.src='./city-art-atlas-v2.png?rev=3';
 const citySpriteFrames=[
  {sx:0,sy:0,sw:200,sh:166},
  {sx:208,sy:0,sw:185,sh:166},
