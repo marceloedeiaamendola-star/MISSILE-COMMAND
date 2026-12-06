@@ -200,7 +200,7 @@ function update(dt){
  if(domeActive){domeTime-=dt;if(domeTime<=0){domeActive=false;domeTime=0}}
  spawn-=dt;
  if(spawn<=0&&enemiesLaunched<enemyLimit){spawnEnemy();spawn=Math.max(.32,1.4-wave*.08)*(0.65+Math.random()*.7)}
- shots.forEach(s=>{s.age+=dt;const dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy),step=s.speed*dt;if(d<=step){s.x=s.tx;s.y=s.ty;s.done=true;addBurst(s.x,s.y,62,true)}else{s.x+=dx/d*step;s.y+=dy/d*step}});
+ shots.forEach(s=>{s.age+=dt;const dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy),step=s.speed*dt;if(d<=step){s.x=s.tx;s.y=s.ty;s.done=true;addBurst(s.x,s.y,68.2,true)}else{s.x+=dx/d*step;s.y+=dy/d*step}});
  shots=shots.filter(s=>!s.done);
  bursts.forEach(b=>{b.age+=dt;b.r=b.max*Math.min(1,b.age/.18);});
  bursts=bursts.filter(b=>b.age<b.life);
