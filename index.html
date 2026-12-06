@@ -53,6 +53,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-acti
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false});
 const W=960,H=540,ground=470,blue='#3868ff',pink='#f15b91',yellow='#ffd52b';
 let state='title',score=0,best=Number(localStorage.getItem('mc-v1-best')||0),wave=1,lost=0,fireHeld=false;
+let ammo=50,enemyLimit=75,enemiesLaunched=0;
 let citySmoke=[];
 let aim={x:480,y:245},enemies=[],shots=[],bursts=[],particles=[],last=0,spawn=0,fireCooldown=0,shake=0;
 let audioCtx=null;
@@ -158,6 +159,7 @@ function drawBackground(){
  rect(0,0,W,H,'#000');text('MISSILE COMMAND',W/2,30,17,'#8099ff','center');
  text(String(score).padStart(6,'0'),28,34,22,pink);text('HI '+String(best).padStart(6,'0'),932,34,22,pink,'right');
  text('WAVE '+wave,480,58,12,'#a8b6e8','center');
+ text('DISPAROS '+ammo+'  ·  MÍSSEIS '+Math.max(0,enemyLimit-enemiesLaunched)+'/'+enemyLimit,480,78,11,'#a8b6e8','center');
  // subtle starfield
  for(let i=0;i<34;i++){let x=(i*137+41)%W,y=(i*71+83)%350;rect(x,y,2,2,'#172044')}
  // Cidades: desenhadas diretamente no canvas, sem transformações intermediárias.
@@ -173,24 +175,25 @@ function addBurst(x,y,max=58,player=true){bursts.push({x,y,r:3,max,life:0.72,age
 function addCitySmoke(x,y=ground-12,major=false){const count=major?110:58;for(let i=0;i<count;i++)citySmoke.push({x:x+(Math.random()-.5)*(major?76:48),y:y-Math.random()*(major?34:20),vx:(Math.random()-.5)*(major?65:38),vy:-42-Math.random()*(major?125:78),life:(major?4.2:2.6)+Math.random()*(major?3:2),age:0,size:(major?7:4)+Math.random()*(major?16:10)})}
 function vibrateCity(){if(navigator.vibrate)navigator.vibrate([120,45,220])}
 function fire(){
- if(state!=='playing'||fireCooldown>0)return;
+ if(state!=='playing'||fireCooldown>0||ammo<=0)return;
  const x=clamp(aim.x,8,W-8),y=clamp(aim.y,70,ground-20);
- shots.push({x:batteryX,y:438,tx:x,ty:y,speed:playerSpeed(),age:0});sfx.launch();
+ shots.push({x:batteryX,y:438,tx:x,ty:y,speed:playerSpeed(),age:0});ammo--;sfx.launch();
  fireCooldown=.18;
 }
 function playerSpeed(){return 570}
 function spawnEnemy(){
+ if(enemiesLaunched>=enemyLimit)return;
  const alive=cities.filter(c=>c.alive);if(!alive.length)return;
  const target=alive[Math.floor(Math.random()*alive.length)];
  const x=30+Math.random()*(W-60),y=58+Math.random()*28;
  const tx=target.x+(Math.random()-.5)*26,ty=ground-5;
  const dx=tx-x,dy=ty-y,len=Math.hypot(dx,dy),speed=42+wave*7+Math.random()*12;
- enemies.push({x,y,px:x,py:y,vx:dx/len*speed,vy:dy/len*speed,trail:[]});sfx.enemy();
+ enemies.push({x,y,px:x,py:y,vx:dx/len*speed,vy:dy/len*speed,trail:[]});enemiesLaunched++;sfx.enemy();
 }
 function update(dt){
  if(state!=='playing')return;
  fireCooldown=Math.max(0,fireCooldown-dt);if(fireHeld&&fireCooldown<=0)fire();spawn-=dt;
- if(spawn<=0){spawnEnemy();spawn=Math.max(.32,1.4-wave*.08)*(0.65+Math.random()*.7)}
+ if(spawn<=0&&enemiesLaunched<enemyLimit){spawnEnemy();spawn=Math.max(.32,1.4-wave*.08)*(0.65+Math.random()*.7)}
  shots.forEach(s=>{s.age+=dt;const dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy),step=s.speed*dt;if(d<=step){s.x=s.tx;s.y=s.ty;s.done=true;addBurst(s.x,s.y,62,true)}else{s.x+=dx/d*step;s.y+=dy/d*step}});
  shots=shots.filter(s=>!s.done);
  bursts.forEach(b=>{b.age+=dt;b.r=b.max*Math.min(1,b.age/.18);});
@@ -205,7 +208,9 @@ function update(dt){
  enemies.forEach(e=>{if(e.dead)return;for(const b of bursts){if(!b.player)continue;const d=Math.hypot(e.x-b.x,e.y-b.y);if(d<b.r+7){e.dead=true;score+=100;break}}});
  enemies=enemies.filter(e=>!e.dead);
  if(cities.every(c=>!c.alive)){state='over';if(score>best){best=score;localStorage.setItem('mc-v1-best',best)}}
- if(score>=wave*900){wave++;sfx.wave();spawn=Math.min(spawn,.25)}
+ if(enemiesLaunched>=enemyLimit&&enemies.length===0){
+   wave++;ammo=Math.ceil(ammo*1.05);enemyLimit=Math.ceil(enemyLimit*1.10);enemiesLaunched=0;spawn=1.2;sfx.wave();
+ }
  
 }
 function draw(){
@@ -251,7 +256,7 @@ function draw(){
  ctx.restore();
 }
 function reset(){
- score=0;wave=1;lost=0;enemies=[];shots=[];bursts=[];citySmoke=[];spawn=.5;fireCooldown=0;cities.forEach(c=>{c.alive=true;c.hits=0});state='playing';
+ score=0;wave=1;lost=0;ammo=50;enemyLimit=75;enemiesLaunched=0;enemies=[];shots=[];bursts=[];citySmoke=[];spawn=.5;fireCooldown=0;cities.forEach(c=>{c.alive=true;c.hits=0});state='playing';
 }
 function point(ev){
  const r=canvas.getBoundingClientRect();return{x:(ev.clientX-r.left)*W/r.width,y:(ev.clientY-r.top)*H/r.height};
