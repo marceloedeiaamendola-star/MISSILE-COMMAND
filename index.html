@@ -22,12 +22,13 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050509;fon
 body{display:flex;align-items:center;justify-content:center}
 #shell{position:relative;width:min(100vw,177.78vh);height:min(100vh,56.25vw);background:#000;overflow:hidden;box-shadow:0 0 30px #101a4a}
 canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
-#fire{position:absolute;right:2.5%;bottom:1.5%;width:clamp(46px,7vw,60px);height:clamp(46px,7vw,60px);border:3px solid #ff6b92;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9cba,#d82961 65%,#741536);color:#fff;font-weight:900;font-size:clamp(10px,1.5vw,14px);letter-spacing:1px;text-shadow:0 2px 3px #650c2d;box-shadow:0 0 0 5px #ff6b9230,0 0 22px #ff386b88;touch-action:none;user-select:none;-webkit-user-select:none}
-#fire:active{transform:scale(.94);filter:brightness(1.2)}
+#dome{position:absolute;right:2.5%;bottom:1.5%;width:clamp(54px,8vw,68px);height:clamp(54px,8vw,68px);border:2px solid #f3cf68;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0a8,#a87819 68%,#4b3510);color:#fff8d7;font-weight:900;font-size:clamp(11px,1.6vw,15px);letter-spacing:1px;text-shadow:0 2px 3px #49320b;box-shadow:0 0 0 5px #f3cf6830,0 0 22px #e9bd4b77;touch-action:none;user-select:none;-webkit-user-select:none}
+#dome:active{transform:scale(.94);filter:brightness(1.2)}
+#dome:disabled{opacity:.45;filter:grayscale(.7)}
 #hint{position:absolute;left:50%;bottom:3.5%;transform:translateX(-50%);color:#9ba8d4;font-size:clamp(8px,1.25vw,12px);letter-spacing:1px;white-space:nowrap;text-align:center;pointer-events:none;text-shadow:0 1px 4px #000}
 #rotate{display:none;position:fixed;inset:0;background:#050509;color:#fff;z-index:10;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:18px;line-height:1.6}
 @media(orientation:portrait) and (max-width:700px){#rotate{display:flex}}
-@media (max-height:420px){#fire{width:48px;height:48px;right:2%;bottom:1%}#hint{bottom:2%}}
+@media (max-height:420px){#dome{width:52px;height:52px;right:2%;bottom:1%}#hint{bottom:2%}}
 #donate{display:none;position:absolute;left:50%;top:52.2%;bottom:auto;transform:translate(-50%,-50%);border:2px solid #6d91ff;background:#10245e;color:#dce6ff;padding:5px 13px;font:bold clamp(9px,1.25vw,12px) monospace;letter-spacing:1px;border-radius:4px;box-shadow:0 0 12px #3868ff55;touch-action:manipulation}
 #donation{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#000f;color:#fff;text-align:center;padding:14px}
 #donation.hidden{display:none}
@@ -40,7 +41,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-acti
 <body>
 <div id="shell">
 <canvas id="game" width="960" height="540" aria-label="Missile Command Arcade"></canvas>
-<button id="fire" aria-label="Disparar">FIRE</button>
+<button id="dome" type="button" aria-label="Ativar Domo de Aço">DOME</button>
 <div id="hint">ARRASTE PARA MIRAR · TOQUE PARA DISPARAR</div>
 <button id="donate" type="button">♥ DOAR R$ 1</button>
 <div id="donation" class="hidden"><h2>APOIE O PROJETO</h2><p>Escaneie o QR Code com o aplicativo do seu banco para fazer um Pix de R$ 1,00.</p><img alt="QR Code Pix — Marcelo Ramalho Amendola" src="data:image/png;base64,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"><p>Recebedor: MARCELO RAMALHO AMENDOLA · Curitiba</p><button id="closeDonation" type="button">VOLTAR AO JOGO</button></div>
@@ -54,6 +55,7 @@ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:f
 const W=960,H=540,ground=470,blue='#3868ff',pink='#f15b91',yellow='#ffd52b';
 let state='title',score=0,best=Number(localStorage.getItem('mc-v1-best')||0),wave=1,lost=0,fireHeld=false;
 let ammo=50,ammoLimit=50,enemyLimit=75,enemiesLaunched=0,tomahawkIndex=Math.floor(Math.random()*75);
+let domeUsed=false,domeActive=false,domeTime=0,domeX=0,domeRadius=88;
 let citySmoke=[];
 let aim={x:480,y:245},enemies=[],shots=[],bursts=[],particles=[],last=0,spawn=0,fireCooldown=0,shake=0;
 let audioCtx=null;
@@ -174,6 +176,12 @@ function drawAim(){
 function addBurst(x,y,max=58,player=true){bursts.push({x,y,r:3,max,life:0.72,age:0,player});sfx.explosion()}
 function addCitySmoke(x,y=ground-12,major=false){const count=major?110:58;for(let i=0;i<count;i++)citySmoke.push({x:x+(Math.random()-.5)*(major?76:48),y:y-Math.random()*(major?34:20),vx:(Math.random()-.5)*(major?65:38),vy:-42-Math.random()*(major?125:78),life:(major?4.2:2.6)+Math.random()*(major?3:2),age:0,size:(major?7:4)+Math.random()*(major?16:10)})}
 function vibrateCity(){if(navigator.vibrate)navigator.vibrate([120,45,220])}
+function activateDome(){
+ if(state!=='playing'||domeUsed)return;
+ const alive=cities.filter(c=>c.alive);if(!alive.length)return;
+ const city=alive.reduce((best,c)=>Math.abs(c.x-aim.x)<Math.abs(best.x-aim.x)?c:best,alive[0]);
+ domeX=city.x;domeUsed=true;domeActive=true;domeTime=5;
+}
 function fire(){
  if(state!=='playing'||fireCooldown>0||ammo<=0)return;
  const x=clamp(aim.x,8,W-8),y=clamp(aim.y,70,ground-20);
@@ -190,7 +198,9 @@ function spawnEnemy(){
 }
 function update(dt){
  if(state!=='playing')return;
- fireCooldown=Math.max(0,fireCooldown-dt);if(fireHeld&&fireCooldown<=0)fire();spawn-=dt;
+ fireCooldown=Math.max(0,fireCooldown-dt);if(fireHeld&&fireCooldown<=0)fire();
+ if(domeActive){domeTime-=dt;if(domeTime<=0){domeActive=false;domeTime=0}}
+ spawn-=dt;
  if(spawn<=0&&enemiesLaunched<enemyLimit){spawnEnemy();spawn=Math.max(.32,1.4-wave*.08)*(0.65+Math.random()*.7)}
  shots.forEach(s=>{s.age+=dt;const dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy),step=s.speed*dt;if(d<=step){s.x=s.tx;s.y=s.ty;s.done=true;addBurst(s.x,s.y,62,true)}else{s.x+=dx/d*step;s.y+=dy/d*step}});
  shots=shots.filter(s=>!s.done);
@@ -205,6 +215,7 @@ function update(dt){
     const childDx=childTx-e.x,childDy=childTy-e.y,childLen=Math.hypot(childDx,childDy)||1;
     enemies.push({x:e.x,y:e.y,px:e.x,py:e.y,vx:childDx/childLen*childSpeed,vy:childDy/childLen*childSpeed,trail:[],isTomahawk:false,splitPending:false});
    }
+   if(domeActive&&!e.dead){const dx=e.x-domeX,dy=e.y-ground;if(dy<=0&&dx*dx+dy*dy<=domeRadius*domeRadius){e.dead=true;addBurst(e.x,e.y,18,false)}}
    e.trail.push({x:e.x,y:e.y,age:0});e.trail.forEach(p=>p.age+=dt);e.trail=e.trail.filter(p=>p.age<.58);
    if(e.y>=ground-5){e.dead=true;const city=cities.filter(c=>c.alive).sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];if(city&&Math.abs(city.x-e.x)<city.hitRadius){city.hits++;lost++;const major=city.hits>=2;if(major){sfx.citySecond();addCitySmoke(city.x,e.y,true);city.alive=false}else{sfx.cityFirst();addCitySmoke(city.x,e.y,false)}vibrateCity();}addBurst(e.x,ground-5,30,false);shake=8}
  });
@@ -213,7 +224,7 @@ function update(dt){
  enemies=enemies.filter(e=>!e.dead);
  if(cities.every(c=>!c.alive)){state='over';if(score>best){best=score;localStorage.setItem('mc-v1-best',best)}}
  if(enemiesLaunched>=enemyLimit&&enemies.length===0){
-   wave++;ammoLimit=Math.ceil(ammoLimit*1.05);ammo=ammoLimit;enemyLimit=Math.ceil(enemyLimit*1.10);enemiesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);spawn=1.2;sfx.wave();
+   wave++;ammoLimit=Math.ceil(ammoLimit*1.05);ammo=ammoLimit;enemyLimit=Math.ceil(enemyLimit*1.10);enemiesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);domeUsed=false;domeActive=false;domeTime=0;spawn=1.2;sfx.wave();
  }
  
 }
@@ -237,6 +248,8 @@ function draw(){
    ctx.lineTo(baseX+px*2.7*scale,baseY+py*2.7*scale);ctx.lineTo(baseX-px*2.7*scale,baseY-py*2.7*scale);
    ctx.closePath();ctx.fill();rect(e.x-1.1*scale,e.y-1.1*scale,2.2*scale,2.2*scale,e.isTomahawk?'#eaffdc':'#ffffff');
  });
+ // Domo de Aço: meia-lua dourada protegendo a cidade selecionada
+ if(domeActive){ctx.save();ctx.strokeStyle='#f4d06f';ctx.lineWidth=1.6;ctx.shadowColor='#f4d06f';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(domeX,ground,domeRadius,Math.PI,Math.PI*2);ctx.stroke();ctx.restore()}
  // friendly interceptors
  shots.forEach(s=>{line(batteryX,438,s.x,s.y,'#dce7ff',2);rect(s.x-2,s.y-2,4,4,'#fff')});
  // Fumaça persistente das cidades destruídas
@@ -249,11 +262,16 @@ function draw(){
  });
  drawAim();
  document.getElementById('donate').style.display=state==='title'?'block':'none';
+ const domeButton=document.getElementById('dome');domeButton.disabled=state!=='playing'||domeUsed;domeButton.textContent=domeUsed?'USED':'DOME';
  if(state==='title'||state==='over'||state==='paused'){
    ctx.fillStyle='#000b';ctx.fillRect(160,92,640,210);ctx.strokeStyle='#5275ff';ctx.lineWidth=2;ctx.strokeRect(160,92,640,210);
    if(state==='title'){
     text('MISSILE COMMAND',480,143,29,'#f15b91','center');text('ARCADE V1',480,171,15,'#8ba5ff','center');
-    text('PROTEJA AS SEIS CIDADES',480,218,15,'#fff','center');text('TOQUE NA TELA PARA COMEÇAR',480,258,14,yellow,'center');
+    text('PROTEJA AS SEIS CIDADES',480,207,15,'#fff','center');
+    text('ARRASTE PARA MIRAR · TOQUE PARA DISPARAR',480,232,11,'#dce6ff','center');
+    text('DOME: TOQUE PARA PROTEGER A CIDADE MAIS PRÓXIMA',480,252,10,'#f4d06f','center');
+    text('ELIMINA MÍSSEIS SOB A REDOMA POR 5 SEGUNDOS',480,270,10,'#f4d06f','center');
+    text('TOQUE NA TELA PARA COMEÇAR',480,290,12,yellow,'center');
    }else if(state==='over'){
     text('GAME OVER',480,145,31,pink,'center');text('PONTUAÇÃO: '+score,480,190,18,'#fff','center');text('RECORDE: '+best,480,220,15,'#a9baff','center');text('TOQUE PARA JOGAR NOVAMENTE',480,262,13,yellow,'center');
    }else{text('PAUSADO',480,180,26,'#fff','center');text('TOQUE PARA CONTINUAR',480,225,14,yellow,'center')}
@@ -261,7 +279,7 @@ function draw(){
  ctx.restore();
 }
 function reset(){
- score=0;wave=1;lost=0;ammo=50;ammoLimit=50;enemyLimit=75;enemiesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);enemies=[];shots=[];bursts=[];citySmoke=[];spawn=.5;fireCooldown=0;cities.forEach(c=>{c.alive=true;c.hits=0});state='playing';
+ score=0;wave=1;lost=0;ammo=50;ammoLimit=50;enemyLimit=75;enemiesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);domeUsed=false;domeActive=false;domeTime=0;enemies=[];shots=[];bursts=[];citySmoke=[];spawn=.5;fireCooldown=0;cities.forEach(c=>{c.alive=true;c.hits=0});state='playing';
 }
 function point(ev){
  const r=canvas.getBoundingClientRect();return{x:(ev.clientX-r.left)*W/r.width,y:(ev.clientY-r.top)*H/r.height};
@@ -276,12 +294,9 @@ canvas.addEventListener('pointerdown',e=>{
 canvas.addEventListener('pointermove',e=>{if(!pointerDown&&e.pointerType==='mouse')return;const p=point(e);aim={x:clamp(p.x,8,952),y:clamp(p.y,65,450)};moved=true});
 canvas.addEventListener('pointerup',e=>{if(state==='playing'&&pointerDown){const p=point(e);aim={x:clamp(p.x,8,952),y:clamp(p.y,65,450)};fire()}pointerDown=false});
 canvas.addEventListener('pointercancel',()=>pointerDown=false);
-const fireBtn=document.getElementById('fire');
-fireBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fireBtn.setPointerCapture(e.pointerId);fireHeld=true;fire()});
-fireBtn.addEventListener('pointerup',()=>fireHeld=false);
-fireBtn.addEventListener('pointercancel',()=>fireHeld=false);
-fireBtn.addEventListener('lostpointercapture',()=>fireHeld=false);
-fireBtn.addEventListener('contextmenu',e=>e.preventDefault());
+const domeBtn=document.getElementById('dome');
+domeBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();activateDome()});
+domeBtn.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('dblclick',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')state='paused'});
 let prev=0;
