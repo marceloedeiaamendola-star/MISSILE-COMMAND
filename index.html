@@ -53,7 +53,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-acti
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false});
 const W=960,H=540,ground=470,blue='#3868ff',pink='#f15b91',yellow='#ffd52b';
 let state='title',score=0,best=Number(localStorage.getItem('mc-v1-best')||0),wave=1,lost=0,fireHeld=false;
-let ammo=50,enemyLimit=75,enemiesLaunched=0;
+let ammo=50,ammoLimit=50,enemyLimit=75,enemiesLaunched=0;
 let citySmoke=[];
 let aim={x:480,y:245},enemies=[],shots=[],bursts=[],particles=[],last=0,spawn=0,fireCooldown=0,shake=0;
 let audioCtx=null;
@@ -209,7 +209,7 @@ function update(dt){
  enemies=enemies.filter(e=>!e.dead);
  if(cities.every(c=>!c.alive)){state='over';if(score>best){best=score;localStorage.setItem('mc-v1-best',best)}}
  if(enemiesLaunched>=enemyLimit&&enemies.length===0){
-   wave++;ammo=Math.ceil(ammo*1.05);enemyLimit=Math.ceil(enemyLimit*1.10);enemiesLaunched=0;spawn=1.2;sfx.wave();
+   wave++;ammoLimit=Math.ceil(ammoLimit*1.05);ammo=ammoLimit;enemyLimit=Math.ceil(enemyLimit*1.10);enemiesLaunched=0;spawn=1.2;sfx.wave();
  }
  
 }
@@ -256,7 +256,7 @@ function draw(){
  ctx.restore();
 }
 function reset(){
- score=0;wave=1;lost=0;ammo=50;enemyLimit=75;enemiesLaunched=0;enemies=[];shots=[];bursts=[];citySmoke=[];spawn=.5;fireCooldown=0;cities.forEach(c=>{c.alive=true;c.hits=0});state='playing';
+ score=0;wave=1;lost=0;ammo=50;ammoLimit=50;enemyLimit=75;enemiesLaunched=0;enemies=[];shots=[];bursts=[];citySmoke=[];spawn=.5;fireCooldown=0;cities.forEach(c=>{c.alive=true;c.hits=0});state='playing';
 }
 function point(ev){
  const r=canvas.getBoundingClientRect();return{x:(ev.clientX-r.left)*W/r.width,y:(ev.clientY-r.top)*H/r.height};
