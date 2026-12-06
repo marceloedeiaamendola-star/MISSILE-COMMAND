@@ -89,25 +89,25 @@ const sfx={
 };
 
 const cities=[
- {x:125,art:0,width:110,name:'NEW YORK',hits:0,alive:true,kind:'ny',hitRadius:65},
- {x:236,art:1,width:98,name:'MOSCOW',hits:0,alive:true,kind:'moscow',hitRadius:57},
- {x:340,art:2,width:109,name:'DUBAI',hits:0,alive:true,kind:'dubai',hitRadius:62},
- {x:572,art:3,width:120,name:'PARIS',hits:0,alive:true,kind:'paris',hitRadius:69},
- {x:689,art:4,width:105,name:'ROME',hits:0,alive:true,kind:'rome',hitRadius:61},
- {x:812,art:5,width:132,name:'LONDON',hits:0,alive:true,kind:'london',hitRadius:77}
+ {x:126,art:0,width:110,name:'NEW YORK',hits:0,alive:true,kind:'ny',hitRadius:65},
+ {x:237,art:1,width:98,name:'MOSCOW',hits:0,alive:true,kind:'moscow',hitRadius:57},
+ {x:345,art:2,width:109,name:'DUBAI',hits:0,alive:true,kind:'dubai',hitRadius:62},
+ {x:597,art:3,width:120,name:'PARIS',hits:0,alive:true,kind:'paris',hitRadius:69},
+ {x:704,art:4,width:105,name:'ROME',hits:0,alive:true,kind:'rome',hitRadius:61},
+ {x:828,art:5,width:132,name:'LONDON',hits:0,alive:true,kind:'london',hitRadius:77}
 ];
 const cityAtlas=new Image();
-cityAtlas.src='./city-art-atlas-v2.png?rev=3';
+cityAtlas.src='./city-art-reference.png?rev=1';
 const citySpriteFrames=[
- {sx:0,sy:0,sw:200,sh:166},
- {sx:208,sy:0,sw:185,sh:166},
- {sx:401,sy:0,sw:200,sh:166},
- {sx:609,sy:0,sw:210,sh:166},
- {sx:827,sy:0,sw:195,sh:166},
- {sx:1030,sy:0,sw:230,sh:166}
+ {sx:0,sy:0,sw:178,sh:112},
+ {sx:186,sy:0,sw:138,sh:87},
+ {sx:332,sy:0,sw:175,sh:141},
+ {sx:515,sy:0,sw:150,sh:118},
+ {sx:673,sy:0,sw:157,sh:71},
+ {sx:838,sy:0,sw:210,sh:118}
 ];
-const cityScaleX=W/1849,cityScaleY=H/851;
-const batteryX=465;
+const cityScaleX=W/1536,cityScaleY=H/707;
+const batteryX=438;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function line(x1,y1,x2,y2,c=blue,w=3){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='square';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
 function rect(x,y,w,h,c=blue){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
