@@ -192,7 +192,7 @@ function spawnEnemy(){
  const x=30+Math.random()*(W-60),y=58+Math.random()*28;
  const tx=20+Math.random()*(W-40),ty=ground-5;
  const dx=tx-x,dy=ty-y,len=Math.hypot(dx,dy),normalMaxSpeed=43+(wave-1)*2,isTomahawk=enemiesLaunched===tomahawkIndex,speed=isTomahawk?normalMaxSpeed*1.3:30+(wave-1)*2+Math.random()*13;
- enemies.push({x,y,px:x,py:y,vx:dx/len*speed,vy:dy/len*speed,trail:[],isTomahawk,targetX:tx,splitPending:Math.random()<0.10,splitAt:y+(ground-5-y)*(0.35+Math.random()*0.30)});enemiesLaunched++;sfx.enemy();
+ enemies.push({x,y,px:x,py:y,vx:dx/len*speed,vy:dy/len*speed,trail:[],isTomahawk,targetX:tx,splitPending:Math.random()<0.05,splitAt:y+(ground-5-y)*(0.35+Math.random()*0.30)});enemiesLaunched++;sfx.enemy();
 }
 function update(dt){
  if(state!=='playing')return;
