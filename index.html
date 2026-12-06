@@ -225,7 +225,7 @@ function update(dt){
  enemies=enemies.filter(e=>!e.dead);
  if(cities.every(c=>!c.alive)){state='over';if(score>best){best=score;localStorage.setItem('mc-v1-best',best)}}
  if(enemiesLaunched>=enemyLimit&&enemies.length===0){
-   wave++;ammoLimit=Math.ceil(ammoLimit*1.05);ammo=ammoLimit;enemyLimit=Math.ceil(enemyLimit*1.10);enemiesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);domeUsed=false;domeActive=false;domeTime=0;cities.forEach(c=>{c.alive=true;c.hits=0});citySmoke=[];spawn=1.2;introTime=2;state='waveIntro';sfx.wave();
+   wave++;ammoLimit=Math.ceil(ammoLimit*1.05);ammo=ammoLimit;enemyLimit=Math.ceil(enemyLimit*1.07);enemiesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);domeUsed=false;domeActive=false;domeTime=0;cities.forEach(c=>{c.alive=true;c.hits=0});citySmoke=[];spawn=1.2;introTime=2;state='waveIntro';sfx.wave();
  }
  
 }
