@@ -183,12 +183,10 @@ function fire(){
 function playerSpeed(){return 570}
 function spawnEnemy(){
  if(enemiesLaunched>=enemyLimit)return;
- const alive=cities.filter(c=>c.alive);if(!alive.length)return;
- const target=alive[Math.floor(Math.random()*alive.length)];
  const x=30+Math.random()*(W-60),y=58+Math.random()*28;
- const tx=target.x+(Math.random()-.5)*26,ty=ground-5;
+ const tx=20+Math.random()*(W-40),ty=ground-5;
  const dx=tx-x,dy=ty-y,len=Math.hypot(dx,dy),speed=30+(wave-1)*2+Math.random()*13;
- enemies.push({x,y,px:x,py:y,vx:dx/len*speed,vy:dy/len*speed,trail:[],targetCity:target,splitPending:Math.random()<0.10,splitAt:y+(ground-5-y)*(0.35+Math.random()*0.30)});enemiesLaunched++;sfx.enemy();
+ enemies.push({x,y,px:x,py:y,vx:dx/len*speed,vy:dy/len*speed,trail:[],splitPending:Math.random()<0.10,splitAt:y+(ground-5-y)*(0.35+Math.random()*0.30)});enemiesLaunched++;sfx.enemy();
 }
 function update(dt){
  if(state!=='playing')return;
@@ -203,13 +201,9 @@ function update(dt){
    e.px=e.x;e.py=e.y;e.x+=e.vx*dt;e.y+=e.vy*dt;
    if(e.splitPending&&e.y>=e.splitAt){
     e.splitPending=false;
-    const aliveTargets=cities.filter(c=>c.alive),alternatives=aliveTargets.filter(c=>c!==e.targetCity);
-    const childTarget=alternatives.length?alternatives[Math.floor(Math.random()*alternatives.length)]:aliveTargets[Math.floor(Math.random()*aliveTargets.length)];
-    if(childTarget){
-     const childSpeed=Math.hypot(e.vx,e.vy)||1,childTx=childTarget.x+(Math.random()-.5)*26,childTy=ground-5;
-     const childDx=childTx-e.x,childDy=childTy-e.y,childLen=Math.hypot(childDx,childDy)||1;
-     enemies.push({x:e.x,y:e.y,px:e.x,py:e.y,vx:childDx/childLen*childSpeed,vy:childDy/childLen*childSpeed,trail:[],targetCity:childTarget,splitPending:false});
-    }
+    const childSpeed=Math.hypot(e.vx,e.vy)||1,childTx=20+Math.random()*(W-40),childTy=ground-5;
+    const childDx=childTx-e.x,childDy=childTy-e.y,childLen=Math.hypot(childDx,childDy)||1;
+    enemies.push({x:e.x,y:e.y,px:e.x,py:e.y,vx:childDx/childLen*childSpeed,vy:childDy/childLen*childSpeed,trail:[],splitPending:false});
    }
    e.trail.push({x:e.x,y:e.y,age:0});e.trail.forEach(p=>p.age+=dt);e.trail=e.trail.filter(p=>p.age<.58);
    if(e.y>=ground-5){e.dead=true;const city=cities.filter(c=>c.alive).sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];if(city&&Math.abs(city.x-e.x)<city.hitRadius){city.hits++;lost++;const major=city.hits>=2;if(major){sfx.citySecond();addCitySmoke(city.x,e.y,true);city.alive=false}else{sfx.cityFirst();addCitySmoke(city.x,e.y,false)}vibrateCity();}addBurst(e.x,ground-5,30,false);shake=8}
