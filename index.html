@@ -74,7 +74,7 @@ let state='title',score=0,wave=1,lost=0,fireHeld=false;
 let globalRecord={player_name:'ATARI',score:0},recordLoaded=false,recordPromptOpen=false;
 const SUPABASE_URL='https://ootrlfvjvhcillfagfwk.supabase.co',SUPABASE_KEY='sb_publishable_--6Cg0_SHADJWJ_lcnfRew_LAQFXqMk';
 let ammo=50,ammoLimit=50,enemyLimit=75,enemiesLaunched=0,originalMissilesLaunched=0,tomahawkIndex=Math.floor(Math.random()*75);
-let domeUses=0,domeLimit=1,domeActive=false,domeTime=0;
+let domeUses=0,domeLimit=1,scoreBonusDomes=0,domeActive=false,domeTime=0;
 let introTime=0;
 let citySmoke=[];
 let aim={x:480,y:245},enemies=[],shots=[],bursts=[],particles=[],last=0,spawn=0,fireCooldown=0,shake=0;
@@ -262,11 +262,11 @@ function update(dt){
    if(e.y>=ground-5){e.dead=true;const city=cities.filter(c=>c.alive).sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];if(city&&Math.abs(city.x-e.x)<city.hitRadius){city.hits++;lost++;const major=city.hits>=3;if(major){sfx.citySecond();addCitySmoke(city.x,e.y,true);city.alive=false}else{sfx.cityFirst();addCitySmoke(city.x,e.y,false)}vibrateCity();}addBurst(e.x,ground-5,30,false);shake=8}
  });
  // Explosions destroy incoming missiles
- enemies.forEach(e=>{if(e.dead)return;for(const b of bursts){if(!b.player)continue;const d=Math.hypot(e.x-b.x,e.y-b.y);if(d<b.r+7){e.dead=true;score+=100;break}}});
+ enemies.forEach(e=>{if(e.dead)return;for(const b of bursts){if(!b.player)continue;const d=Math.hypot(e.x-b.x,e.y-b.y);if(d<b.r+7){e.dead=true;score+=100;while(score>=(scoreBonusDomes+1)*5000){scoreBonusDomes++;domeLimit++}break}}});
  enemies=enemies.filter(e=>!e.dead);
  if(cities.every(c=>!c.alive)&&state!=='over'){finishGame()}
  if(enemiesLaunched>=enemyLimit&&enemies.length===0){
-   wave++;ammoLimit=Math.ceil(ammoLimit*1.05);ammo=ammoLimit;enemyLimit=Math.min(Math.ceil(enemyLimit*1.05),Math.floor(ammoLimit*2.5));enemiesLaunched=0;originalMissilesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);domeUses=0;domeLimit=1+Math.floor(wave/10);domeActive=false;domeTime=0;citySmoke=[];spawn=1.2;introTime=2;state='waveIntro';sfx.wave();
+   wave++;ammoLimit=Math.ceil(ammoLimit*1.05);ammo=ammoLimit;enemyLimit=Math.min(Math.ceil(enemyLimit*1.05),Math.floor(ammoLimit*2.5));enemiesLaunched=0;originalMissilesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);domeUses=0;domeLimit=1+Math.floor(wave/10)+scoreBonusDomes;domeActive=false;domeTime=0;citySmoke=[];spawn=1.2;introTime=2;state='waveIntro';sfx.wave();
  }
  
 }
@@ -331,7 +331,7 @@ function draw(){
  ctx.restore();
 }
 function reset(){
- score=0;wave=1;lost=0;ammo=50;ammoLimit=50;enemyLimit=75;enemiesLaunched=0;originalMissilesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);domeUses=0;domeLimit=1;domeActive=false;domeTime=0;enemies=[];shots=[];bursts=[];citySmoke=[];spawn=.5;fireCooldown=0;introTime=2;cities.forEach(c=>{c.alive=true;c.hits=0});state='waveIntro';
+ score=0;wave=1;lost=0;ammo=50;ammoLimit=50;enemyLimit=75;enemiesLaunched=0;originalMissilesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);domeUses=0;domeLimit=1;scoreBonusDomes=0;domeActive=false;domeTime=0;enemies=[];shots=[];bursts=[];citySmoke=[];spawn=.5;fireCooldown=0;introTime=2;cities.forEach(c=>{c.alive=true;c.hits=0});state='waveIntro';
 }
 function point(ev){
  const r=canvas.getBoundingClientRect();return{x:(ev.clientX-r.left)*W/r.width,y:(ev.clientY-r.top)*H/r.height};
