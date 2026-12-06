@@ -123,6 +123,7 @@ const sfx={
  launch(){tone(180,.12,'square',.045,380);tone(95,.18,'triangle',.025,120)},
  explosion(){noise(.24,.055,900);tone(105,.22,'triangle',.045,-55)},
  enemy(){tone(620,.09,'sawtooth',.012,-280)},
+ split(){tone(980,.075,'square',.028,-260);setTimeout(()=>tone(520,.12,'triangle',.035,-180),85);noise(.13,.025,2400)},
  cityFirst(){noise(.9,.19,720);tone(88,.85,'sawtooth',.13,-48);tone(48,.9,'triangle',.13,-18)},
  citySecond(){noise(2.4,.52,520);tone(58,1.8,'sawtooth',.32,-48);tone(32,2.1,'triangle',.34,-18);setTimeout(()=>noise(1.6,.38,300),110);setTimeout(()=>tone(42,1.35,'triangle',.22,-22),220);setTimeout(()=>noise(.9,.2,180),420)}, 
  wave(){tone(440,.12,'square',.025,180);setTimeout(()=>tone(660,.18,'square',.025,120),130)},
@@ -249,7 +250,7 @@ function update(dt){
     e.splitPending=false;
     const childSpeed=Math.hypot(e.vx,e.vy)||1,childTx=e.targetX<W/2?W*(0.68+Math.random()*0.25):W*(0.07+Math.random()*0.25),childTy=ground-5;
     const childDx=childTx-e.x,childDy=childTy-e.y,childLen=Math.hypot(childDx,childDy)||1;
-    addBurst(e.x,e.y,24,false);
+    addBurst(e.x,e.y,24,false);sfx.split();
     enemies.push({x:e.x,y:e.y,px:e.x,py:e.y,vx:childDx/childLen*childSpeed,vy:childDy/childLen*childSpeed,trail:[],isTomahawk:false,targetX:childTx,splitPending:false});
    }
    if(domeActive&&!e.dead&&e.x>=20&&e.x<=940){const u=(e.x-480)/460,arcY=ground-320*(1-u*u);if(e.y>=arcY&&e.y<ground){e.dead=true;addBurst(e.x,e.y,18,false)}}
