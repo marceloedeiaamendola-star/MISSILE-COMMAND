@@ -187,7 +187,7 @@ function spawnEnemy(){
  const target=alive[Math.floor(Math.random()*alive.length)];
  const x=30+Math.random()*(W-60),y=58+Math.random()*28;
  const tx=target.x+(Math.random()-.5)*26,ty=ground-5;
- const dx=tx-x,dy=ty-y,len=Math.hypot(dx,dy),speed=42+wave*7+Math.random()*12;
+ const dx=tx-x,dy=ty-y,len=Math.hypot(dx,dy),speed=30+(wave-1)*2+Math.random()*13;
  enemies.push({x,y,px:x,py:y,vx:dx/len*speed,vy:dy/len*speed,trail:[]});enemiesLaunched++;sfx.enemy();
 }
 function update(dt){
