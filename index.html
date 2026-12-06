@@ -175,9 +175,9 @@ function skyline(){
  cities.forEach(c=>{
   const fr=citySpriteFrames[c.art],dw=fr.sw*cityScaleX,dh=fr.sh*cityScaleY;
   const dx=c.x-dw/2,dy=ground-dh;
-  if(c.hits>=2||!c.alive){drawDebris(c,false);return}
+  if(c.hits>=3||!c.alive){drawDebris(c,false);return}
   if(!cityAtlas.complete||!cityAtlas.naturalWidth)return;
-  if(c.hits===1){
+  if(c.hits>0){
    ctx.save();ctx.beginPath();ctx.rect(dx+dw*.5,dy,dw*.5,dh);ctx.clip();
    ctx.drawImage(cityAtlas,fr.sx,fr.sy,fr.sw,fr.sh,dx,dy,dw,dh);
    ctx.restore();drawDebris(c,true);
@@ -259,14 +259,14 @@ function update(dt){
    }
    if(domeActive&&!e.dead&&e.x>=20&&e.x<=940){const u=(e.x-480)/460,arcY=ground-320*(1-u*u);if(e.y>=arcY&&e.y<ground){e.dead=true;addBurst(e.x,e.y,18,false)}}
    e.trail.push({x:e.x,y:e.y,age:0});e.trail.forEach(p=>p.age+=dt);e.trail=e.trail.filter(p=>p.age<.22);
-   if(e.y>=ground-5){e.dead=true;const city=cities.filter(c=>c.alive).sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];if(city&&Math.abs(city.x-e.x)<city.hitRadius){city.hits++;lost++;const major=city.hits>=2;if(major){sfx.citySecond();addCitySmoke(city.x,e.y,true);city.alive=false}else{sfx.cityFirst();addCitySmoke(city.x,e.y,false)}vibrateCity();}addBurst(e.x,ground-5,30,false);shake=8}
+   if(e.y>=ground-5){e.dead=true;const city=cities.filter(c=>c.alive).sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];if(city&&Math.abs(city.x-e.x)<city.hitRadius){city.hits++;lost++;const major=city.hits>=3;if(major){sfx.citySecond();addCitySmoke(city.x,e.y,true);city.alive=false}else{sfx.cityFirst();addCitySmoke(city.x,e.y,false)}vibrateCity();}addBurst(e.x,ground-5,30,false);shake=8}
  });
  // Explosions destroy incoming missiles
  enemies.forEach(e=>{if(e.dead)return;for(const b of bursts){if(!b.player)continue;const d=Math.hypot(e.x-b.x,e.y-b.y);if(d<b.r+7){e.dead=true;score+=100;break}}});
  enemies=enemies.filter(e=>!e.dead);
  if(cities.every(c=>!c.alive)&&state!=='over'){finishGame()}
  if(enemiesLaunched>=enemyLimit&&enemies.length===0){
-   wave++;ammoLimit=Math.ceil(ammoLimit*1.05);ammo=ammoLimit;enemyLimit=Math.min(Math.ceil(enemyLimit*1.05),Math.floor(ammoLimit*2.5));enemiesLaunched=0;originalMissilesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);domeUses=0;domeLimit=1+Math.floor(wave/10);domeActive=false;domeTime=0;cities.forEach(c=>{c.alive=true;c.hits=0});citySmoke=[];spawn=1.2;introTime=2;state='waveIntro';sfx.wave();
+   wave++;ammoLimit=Math.ceil(ammoLimit*1.05);ammo=ammoLimit;enemyLimit=Math.min(Math.ceil(enemyLimit*1.05),Math.floor(ammoLimit*2.5));enemiesLaunched=0;originalMissilesLaunched=0;tomahawkIndex=Math.floor(Math.random()*enemyLimit);domeUses=0;domeLimit=1+Math.floor(wave/10);domeActive=false;domeTime=0;citySmoke=[];spawn=1.2;introTime=2;state='waveIntro';sfx.wave();
  }
  
 }
