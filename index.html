@@ -106,7 +106,7 @@ const citySpriteFrames=[
  {sx:673,sy:0,sw:157,sh:71},
  {sx:838,sy:0,sw:210,sh:118}
 ];
-const cityScaleX=W/1536,cityScaleY=H/707;
+const cityScaleX=W/1536,cityScaleY=W/1536;
 const batteryX=438;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function line(x1,y1,x2,y2,c=blue,w=3){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='square';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
